@@ -1,5 +1,8 @@
 #include "mat4.h"
 #include "matrix_utils.h"
+#include "quat.h"
+#include "vec3.h"
+#include "vec4.h"
 
 #include <math.h>
 
@@ -48,7 +51,7 @@ static VALUE mat4_build16(VALUE klass, double v0, double v1, double v2,
   return mat4_build(klass, values);
 }
 
-static inline void vec3_normalize(double *x, double *y, double *z) {
+static inline void normalize3(double *x, double *y, double *z) {
   double values[3] = {*x, *y, *z};
   larb_normalize(values, 3);
   *x = values[0];
@@ -56,9 +59,9 @@ static inline void vec3_normalize(double *x, double *y, double *z) {
   *z = values[2];
 }
 
-static inline void vec3_cross(double ax, double ay, double az, double bx,
-                              double by, double bz, double *rx, double *ry,
-                              double *rz) {
+static inline void cross3(double ax, double ay, double az, double bx,
+                          double by, double bz, double *rx, double *ry,
+                          double *rz) {
   *rx = ay * bz - az * by;
   *ry = az * bx - ax * bz;
   *rz = ax * by - ay * bx;
@@ -189,15 +192,15 @@ static VALUE mat4_class_look_at(VALUE klass, VALUE eye, VALUE target,
   double fx = tx - ex;
   double fy = ty - ey;
   double fz = tz - ez;
-  vec3_normalize(&fx, &fy, &fz);
+  normalize3(&fx, &fy, &fz);
 
-  vec3_normalize(&ux, &uy, &uz);
+  normalize3(&ux, &uy, &uz);
   double rx, ry, rz;
-  vec3_cross(fx, fy, fz, ux, uy, uz, &rx, &ry, &rz);
-  vec3_normalize(&rx, &ry, &rz);
+  cross3(fx, fy, fz, ux, uy, uz, &rx, &ry, &rz);
+  normalize3(&rx, &ry, &rz);
 
   double ux2, uy2, uz2;
-  vec3_cross(rx, ry, rz, fx, fy, fz, &ux2, &uy2, &uz2);
+  cross3(rx, ry, rz, fx, fy, fz, &ux2, &uy2, &uz2);
 
   return mat4_build16(klass, rx, ux2, -fx, 0.0, ry, uy2, -fy, 0.0, rz, uz2,
                       -fz, 0.0, -(rx * ex + ry * ey + rz * ez),
@@ -254,10 +257,8 @@ static VALUE mat4_class_frustum(VALUE klass, VALUE left, VALUE right,
 }
 
 static VALUE mat4_class_from_quaternion(VALUE klass, VALUE quat) {
-  double x = NUM2DBL(rb_funcall(quat, rb_intern("x"), 0));
-  double y = NUM2DBL(rb_funcall(quat, rb_intern("y"), 0));
-  double z = NUM2DBL(rb_funcall(quat, rb_intern("z"), 0));
-  double w = NUM2DBL(rb_funcall(quat, rb_intern("w"), 0));
+  QuatData quat_data = quat_read(quat);
+  double x = quat_data.x, y = quat_data.y, z = quat_data.z, w = quat_data.w;
 
   double x2 = x + x;
   double y2 = y + y;
@@ -280,13 +281,11 @@ static VALUE mat4_class_from_quaternion(VALUE klass, VALUE quat) {
 static VALUE mat4_class_trs(VALUE klass, VALUE translation, VALUE rotation,
                             VALUE scale) {
   VALUE rot = mat4_class_from_quaternion(klass, rotation);
-  double sx = NUM2DBL(rb_funcall(scale, rb_intern("x"), 0));
-  double sy = NUM2DBL(rb_funcall(scale, rb_intern("y"), 0));
-  double sz = NUM2DBL(rb_funcall(scale, rb_intern("z"), 0));
+  Vec3Data scale_data = vec3_read(scale);
+  double sx = scale_data.x, sy = scale_data.y, sz = scale_data.z;
   VALUE scale_m = mat4_class_scaling(klass, DBL2NUM(sx), DBL2NUM(sy), DBL2NUM(sz));
-  double tx = NUM2DBL(rb_funcall(translation, rb_intern("x"), 0));
-  double ty = NUM2DBL(rb_funcall(translation, rb_intern("y"), 0));
-  double tz = NUM2DBL(rb_funcall(translation, rb_intern("z"), 0));
+  Vec3Data translation_data = vec3_read(translation);
+  double tx = translation_data.x, ty = translation_data.y, tz = translation_data.z;
   VALUE trans_m =
       mat4_class_translation(klass, DBL2NUM(tx), DBL2NUM(ty), DBL2NUM(tz));
   VALUE tmp = mat4_mul(rot, scale_m);
@@ -313,6 +312,15 @@ VALUE mat4_aset(VALUE self, VALUE index, VALUE value) {
   rb_check_frozen(self);
   data->data[idx] = component;
   return value;
+}
+
+static VALUE mat4_transform(const Mat4Data *a, double x, double y, double z,
+                            double w) {
+  const double *m = a->data;
+  return vec4_build(cVec4, m[0] * x + m[4] * y + m[8] * z + m[12] * w,
+                    m[1] * x + m[5] * y + m[9] * z + m[13] * w,
+                    m[2] * x + m[6] * y + m[10] * z + m[14] * w,
+                    m[3] * x + m[7] * y + m[11] * z + m[15] * w);
 }
 
 VALUE mat4_mul(VALUE self, VALUE other) {
@@ -347,26 +355,14 @@ VALUE mat4_mul(VALUE self, VALUE other) {
   }
 
   if (rb_obj_is_kind_of(other, cVec4)) {
-    double x = NUM2DBL(rb_funcall(other, rb_intern("x"), 0));
-    double y = NUM2DBL(rb_funcall(other, rb_intern("y"), 0));
-    double z = NUM2DBL(rb_funcall(other, rb_intern("z"), 0));
-    double w = NUM2DBL(rb_funcall(other, rb_intern("w"), 0));
-    VALUE vec4_class = rb_const_get(mLarb, rb_intern("Vec4"));
-    return rb_funcall(
-        vec4_class, rb_intern("new"), 4,
-        DBL2NUM(a->data[0] * x + a->data[4] * y + a->data[8] * z +
-                a->data[12] * w),
-        DBL2NUM(a->data[1] * x + a->data[5] * y + a->data[9] * z +
-                a->data[13] * w),
-        DBL2NUM(a->data[2] * x + a->data[6] * y + a->data[10] * z +
-                a->data[14] * w),
-        DBL2NUM(a->data[3] * x + a->data[7] * y + a->data[11] * z +
-                a->data[15] * w));
+    Vec4Data other_data = vec4_read(other);
+    double x = other_data.x, y = other_data.y, z = other_data.z, w = other_data.w;
+    return mat4_transform(a, x, y, z, w);
   }
 
   if (rb_obj_is_kind_of(other, cVec3)) {
-    VALUE vec4 = rb_funcall(other, rb_intern("to_vec4"), 0);
-    return mat4_mul(self, vec4);
+    Vec3Data v = vec3_read(other);
+    return mat4_transform(a, v.x, v.y, v.z, 1.0);
   }
 
   if (rb_obj_is_kind_of(other, rb_cNumeric)) {

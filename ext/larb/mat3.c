@@ -1,5 +1,6 @@
 #include "mat3.h"
 #include "matrix_utils.h"
+#include "vec3.h"
 
 #include <math.h>
 
@@ -226,17 +227,12 @@ VALUE mat3_mul(VALUE self, VALUE other) {
   }
 
   if (rb_obj_is_kind_of(other, cVec3)) {
-    double x = NUM2DBL(rb_funcall(other, rb_intern("x"), 0));
-    double y = NUM2DBL(rb_funcall(other, rb_intern("y"), 0));
-    double z = NUM2DBL(rb_funcall(other, rb_intern("z"), 0));
-    VALUE vec3_class = rb_const_get(mLarb, rb_intern("Vec3"));
-    return rb_funcall(vec3_class, rb_intern("new"), 3,
-                      DBL2NUM(a->data[0] * x + a->data[3] * y +
-                              a->data[6] * z),
-                      DBL2NUM(a->data[1] * x + a->data[4] * y +
-                              a->data[7] * z),
-                      DBL2NUM(a->data[2] * x + a->data[5] * y +
-                              a->data[8] * z));
+    Vec3Data other_data = vec3_read(other);
+    double x = other_data.x, y = other_data.y, z = other_data.z;
+    return vec3_build(cVec3,
+                      a->data[0] * x + a->data[3] * y + a->data[6] * z,
+                      a->data[1] * x + a->data[4] * y + a->data[7] * z,
+                      a->data[2] * x + a->data[5] * y + a->data[8] * z);
   }
 
   if (rb_obj_is_kind_of(other, rb_cNumeric)) {

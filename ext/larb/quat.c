@@ -1,4 +1,5 @@
 #include "quat.h"
+#include "vec3.h"
 
 #include <math.h>
 
@@ -27,7 +28,7 @@ static QuatData *quat_get(VALUE obj) {
   return data;
 }
 
-static VALUE quat_build(VALUE klass, double x, double y, double z, double w) {
+VALUE quat_build(VALUE klass, double x, double y, double z, double w) {
   VALUE obj = quat_alloc(klass);
   QuatData *data = quat_get(obj);
   data->x = x;
@@ -35,6 +36,16 @@ static VALUE quat_build(VALUE klass, double x, double y, double z, double w) {
   data->z = z;
   data->w = w;
   return obj;
+}
+
+QuatData quat_read(VALUE value) {
+  if (rb_typeddata_is_kind_of(value, &quat_type)) return *quat_get(value);
+  return (QuatData){
+      NUM2DBL(rb_funcall(value, rb_intern("x"), 0)),
+      NUM2DBL(rb_funcall(value, rb_intern("y"), 0)),
+      NUM2DBL(rb_funcall(value, rb_intern("z"), 0)),
+      NUM2DBL(rb_funcall(value, rb_intern("w"), 0))
+  };
 }
 
 static double clamp_double(double value, double min, double max) {
@@ -242,9 +253,8 @@ VALUE quat_mul(VALUE self, VALUE other) {
   }
 
   if (rb_obj_is_kind_of(other, cVec3)) {
-    double vx = NUM2DBL(rb_funcall(other, rb_intern("x"), 0));
-    double vy = NUM2DBL(rb_funcall(other, rb_intern("y"), 0));
-    double vz = NUM2DBL(rb_funcall(other, rb_intern("z"), 0));
+    Vec3Data other_data = vec3_read(other);
+    double vx = other_data.x, vy = other_data.y, vz = other_data.z;
 
     double uvx = a->y * vz - a->z * vy;
     double uvy = a->z * vx - a->x * vz;
@@ -258,8 +268,7 @@ VALUE quat_mul(VALUE self, VALUE other) {
     double ry = vy + (uvy * a->w + uuvy) * 2.0;
     double rz = vz + (uvz * a->w + uuvz) * 2.0;
 
-    return rb_funcall(cVec3, rb_intern("new"), 3, DBL2NUM(rx), DBL2NUM(ry),
-                      DBL2NUM(rz));
+    return vec3_build(cVec3, rx, ry, rz);
   }
 
   if (rb_obj_is_kind_of(other, rb_cNumeric)) {

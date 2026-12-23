@@ -26,12 +26,20 @@ static Vec2Data *vec2_get(VALUE obj) {
   return data;
 }
 
-static VALUE vec2_build(VALUE klass, double x, double y) {
+VALUE vec2_build(VALUE klass, double x, double y) {
   VALUE obj = vec2_alloc(klass);
   Vec2Data *data = vec2_get(obj);
   data->x = x;
   data->y = y;
   return obj;
+}
+
+Vec2Data vec2_read(VALUE value) {
+  if (rb_typeddata_is_kind_of(value, &vec2_type)) return *vec2_get(value);
+  return (Vec2Data){
+      NUM2DBL(rb_funcall(value, rb_intern("x"), 0)),
+      NUM2DBL(rb_funcall(value, rb_intern("y"), 0))
+  };
 }
 
 VALUE vec2_alloc(VALUE klass) {

@@ -1,4 +1,5 @@
 #include "vec4.h"
+#include "vec3.h"
 
 #include <math.h>
 
@@ -19,6 +20,7 @@ static const rb_data_type_t vec4_type = {
 };
 
 static VALUE cVec4 = Qnil;
+static VALUE cVec3 = Qnil;
 
 static Vec4Data *vec4_get(VALUE obj) {
   Vec4Data *data = NULL;
@@ -26,7 +28,7 @@ static Vec4Data *vec4_get(VALUE obj) {
   return data;
 }
 
-static VALUE vec4_build(VALUE klass, double x, double y, double z, double w) {
+VALUE vec4_build(VALUE klass, double x, double y, double z, double w) {
   VALUE obj = vec4_alloc(klass);
   Vec4Data *data = vec4_get(obj);
   data->x = x;
@@ -34,6 +36,16 @@ static VALUE vec4_build(VALUE klass, double x, double y, double z, double w) {
   data->z = z;
   data->w = w;
   return obj;
+}
+
+Vec4Data vec4_read(VALUE value) {
+  if (rb_typeddata_is_kind_of(value, &vec4_type)) return *vec4_get(value);
+  return (Vec4Data){
+      NUM2DBL(rb_funcall(value, rb_intern("x"), 0)),
+      NUM2DBL(rb_funcall(value, rb_intern("y"), 0)),
+      NUM2DBL(rb_funcall(value, rb_intern("z"), 0)),
+      NUM2DBL(rb_funcall(value, rb_intern("w"), 0))
+  };
 }
 
 VALUE vec4_alloc(VALUE klass) {
@@ -208,21 +220,17 @@ VALUE vec4_normalize_bang(VALUE self) {
 
 VALUE vec4_perspective_divide(VALUE self) {
   Vec4Data *a = vec4_get(self);
-  VALUE vec3_class = rb_const_get(mLarb, rb_intern("Vec3"));
 
   if (!isfinite(a->w) || a->w == 0.0) {
     rb_raise(rb_eArgError, "w must be finite and nonzero for perspective division");
   }
 
-  return rb_funcall(vec3_class, rb_intern("new"), 3, DBL2NUM(a->x / a->w),
-                    DBL2NUM(a->y / a->w), DBL2NUM(a->z / a->w));
+  return vec3_build(cVec3, a->x / a->w, a->y / a->w, a->z / a->w);
 }
 
 VALUE vec4_xyz(VALUE self) {
   Vec4Data *a = vec4_get(self);
-  VALUE vec3_class = rb_const_get(mLarb, rb_intern("Vec3"));
-  return rb_funcall(vec3_class, rb_intern("new"), 3, DBL2NUM(a->x),
-                    DBL2NUM(a->y), DBL2NUM(a->z));
+  return vec3_build(cVec3, a->x, a->y, a->z);
 }
 
 VALUE vec4_xy(VALUE self) {
@@ -318,6 +326,7 @@ static VALUE vec4_initialize_copy(VALUE self, VALUE other) {
 
 void Init_vec4(VALUE module) {
   cVec4 = rb_define_class_under(module, "Vec4", rb_cObject);
+  cVec3 = rb_const_get(module, rb_intern("Vec3"));
 
   rb_define_alloc_func(cVec4, vec4_alloc);
   rb_define_method(cVec4, "initialize", vec4_initialize, -1);

@@ -26,13 +26,22 @@ static Vec3Data *vec3_get(VALUE obj) {
   return data;
 }
 
-static VALUE vec3_build(VALUE klass, double x, double y, double z) {
+VALUE vec3_build(VALUE klass, double x, double y, double z) {
   VALUE obj = vec3_alloc(klass);
   Vec3Data *data = vec3_get(obj);
   data->x = x;
   data->y = y;
   data->z = z;
   return obj;
+}
+
+Vec3Data vec3_read(VALUE value) {
+  if (rb_typeddata_is_kind_of(value, &vec3_type)) return *vec3_get(value);
+  return (Vec3Data){
+      NUM2DBL(rb_funcall(value, rb_intern("x"), 0)),
+      NUM2DBL(rb_funcall(value, rb_intern("y"), 0)),
+      NUM2DBL(rb_funcall(value, rb_intern("z"), 0))
+  };
 }
 
 static double clamp_double(double value, double min, double max) {

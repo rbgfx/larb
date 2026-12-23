@@ -10,6 +10,9 @@ typedef struct {
 
 void Init_vec2(VALUE module);
 VALUE vec2_alloc(VALUE klass);
+VALUE vec2_build(VALUE klass, double x, double y);
+/* Accepts any object with matching component readers. */
+Vec2Data vec2_read(VALUE value);
 VALUE vec2_initialize(int argc, VALUE *argv, VALUE self);
 
 VALUE vec2_add(VALUE self, VALUE other);

@@ -12,6 +12,9 @@ typedef struct {
 
 void Init_quat(VALUE module);
 VALUE quat_alloc(VALUE klass);
+VALUE quat_build(VALUE klass, double x, double y, double z, double w);
+/* Accepts any object with matching component readers. */
+QuatData quat_read(VALUE value);
 VALUE quat_initialize(int argc, VALUE *argv, VALUE self);
 
 VALUE quat_mul(VALUE self, VALUE other);

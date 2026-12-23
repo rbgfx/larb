@@ -12,6 +12,9 @@ typedef struct {
 
 void Init_vec4(VALUE module);
 VALUE vec4_alloc(VALUE klass);
+VALUE vec4_build(VALUE klass, double x, double y, double z, double w);
+/* Accepts any object with matching component readers. */
+Vec4Data vec4_read(VALUE value);
 VALUE vec4_initialize(int argc, VALUE *argv, VALUE self);
 
 VALUE vec4_add(VALUE self, VALUE other);

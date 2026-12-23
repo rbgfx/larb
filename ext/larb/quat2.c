@@ -1,4 +1,6 @@
 #include "quat2.h"
+#include "quat.h"
+#include "vec3.h"
 
 #include <math.h>
 
@@ -171,16 +173,12 @@ VALUE quat2_initialize(int argc, VALUE *argv, VALUE self) {
 
 VALUE quat2_real(VALUE self) {
   Quat2Data *a = quat2_get(self);
-  return rb_funcall(cQuat, rb_intern("new"), 4, DBL2NUM(a->data[0]),
-                    DBL2NUM(a->data[1]), DBL2NUM(a->data[2]),
-                    DBL2NUM(a->data[3]));
+  return quat_build(cQuat, a->data[0], a->data[1], a->data[2], a->data[3]);
 }
 
 VALUE quat2_dual(VALUE self) {
   Quat2Data *a = quat2_get(self);
-  return rb_funcall(cQuat, rb_intern("new"), 4, DBL2NUM(a->data[4]),
-                    DBL2NUM(a->data[5]), DBL2NUM(a->data[6]),
-                    DBL2NUM(a->data[7]));
+  return quat_build(cQuat, a->data[4], a->data[5], a->data[6], a->data[7]);
 }
 
 VALUE quat2_aref(VALUE self, VALUE index) {
@@ -356,20 +354,17 @@ VALUE quat2_translation(VALUE self) {
   double ty = 2.0 * (-bw * ay + by * aw - bz * ax + bx * az);
   double tz = 2.0 * (-bw * az + bz * aw - bx * ay + by * ax);
 
-  return rb_funcall(cVec3, rb_intern("new"), 3, DBL2NUM(tx), DBL2NUM(ty),
-                    DBL2NUM(tz));
+  return vec3_build(cVec3, tx, ty, tz);
 }
 
 VALUE quat2_rotation(VALUE self) {
   VALUE real = quat2_real(self);
-  return rb_funcall(real, rb_intern("normalize"), 0);
+  return quat_normalize(real);
 }
 
 VALUE quat2_transform_point(VALUE self, VALUE point) {
   VALUE rot = quat2_rotation(self);
-  VALUE rotated = rb_funcall(rot, rb_intern("*"), 1, point);
-  VALUE trans = quat2_translation(self);
-  return rb_funcall(rotated, rb_intern("+"), 1, trans);
+  return vec3_add(quat_mul(rot, point), quat2_translation(self));
 }
 
 VALUE quat2_lerp(VALUE self, VALUE other, VALUE t) {

@@ -1,5 +1,6 @@
 #include "mat2d.h"
 #include "matrix_utils.h"
+#include "vec2.h"
 
 #include <math.h>
 
@@ -162,12 +163,10 @@ VALUE mat2d_mul(VALUE self, VALUE other) {
   }
 
   if (rb_obj_is_kind_of(other, cVec2)) {
-    double x = NUM2DBL(rb_funcall(other, rb_intern("x"), 0));
-    double y = NUM2DBL(rb_funcall(other, rb_intern("y"), 0));
-    VALUE vec2_class = rb_const_get(mLarb, rb_intern("Vec2"));
-    return rb_funcall(vec2_class, rb_intern("new"), 2,
-                      DBL2NUM(a->data[0] * x + a->data[2] * y + a->data[4]),
-                      DBL2NUM(a->data[1] * x + a->data[3] * y + a->data[5]));
+    Vec2Data other_data = vec2_read(other);
+    double x = other_data.x, y = other_data.y;
+    return vec2_build(cVec2, a->data[0] * x + a->data[2] * y + a->data[4],
+                      a->data[1] * x + a->data[3] * y + a->data[5]);
   }
 
   if (rb_obj_is_kind_of(other, rb_cNumeric)) {
