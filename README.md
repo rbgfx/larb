@@ -109,6 +109,27 @@ along = (center - origin).dot(direction)
 hit = along > 0 && (origin + direction * along).distance(center) <= 1
 ```
 
+### Posing a skeleton
+
+Keep the rotation of each bone in a quaternion. `slerp` blends two poses, and
+`Mat4.trs` turns the result into a matrix that a parent passes on to its children:
+
+```ruby
+bones = [[nil, Larb::Vec3.zero], [0, Larb::Vec3.up], [1, Larb::Vec3.up]] # parent and offset
+wave = [0.2, 0.8, 0.5].map { |angle| Larb::Quat.from_axis_angle(Larb::Vec3.back, angle) }
+bow = [0.3, -0.9, -0.4].map { |angle| Larb::Quat.from_euler(angle, 0, 0) }
+pose = wave.zip(bow).map { |from, to| from.slerp(to, 0.25) }
+
+world = []
+bones.each_with_index do |(parent, offset), index|
+  local = Larb::Mat4.trs(offset, pose[index], Larb::Vec3.one)
+  world << (parent ? world[parent] * local : local)
+end
+hand = world.last.extract_translation
+```
+
+`from_euler` takes angles in radians and turns around the X, Y, and Z axis, in this order.
+
 ### Value and input behavior
 
 All types support independent `dup`/`clone` copies and respect `freeze`, including
@@ -146,6 +167,8 @@ real length and real/dual orthogonality. Quaternion rotation factories and
 matrix/point conversion APIs expect unit rotations; normalize manually
 constructed quaternions before using them as rotations.
 
+Matrices are column-major. `to_a`, `[]`, and the array constructors go down the first
+column first, so the translation of a `Mat4` is at the indices 12, 13, and 14.
 `Mat4.trs` composes `translation * rotation * scale`. `Mat4` and `Mat2d`
 scale/rotation extraction support finite affine transforms with nonzero scales
 and no shear (normalized-column dot tolerance `1e-6`). Reflections are assigned

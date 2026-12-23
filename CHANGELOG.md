@@ -10,7 +10,7 @@
 - Add `Mat4#transform_point` and `Mat4#transform_direction`, which return a `Vec3`.
 - Add `Color#to_linear` and `Color#to_srgb`.
 - Accept a number on the left of a multiplication, as in `2 * vector`.
-- Compare every type by components in `eql?` and `hash`, so equal values work with `Hash`, `Set`, and `Array#uniq`.
+- Compare every type by components in `eql?` and `hash`, so equal values work with `Hash`, `Set`, and `Array#uniq`. A hash that kept equal vectors apart, or whose keys you change later, needs `compare_by_identity`.
 - Support `Marshal` for every type.
 
 ## 1.0.2 - 2026-09-25
