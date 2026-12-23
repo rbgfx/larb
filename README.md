@@ -82,6 +82,7 @@ rotated = quat * Larb::Vec3.new(1, 0, 0)
 red = Larb::Color.red
 custom = Larb::Color.new(0.5, 0.3, 0.8, 1.0)
 hex_color = Larb::Color.from_hex("#ff8800")
+blended = red.to_linear.lerp(hex_color.to_linear, 0.5).to_srgb
 ```
 
 ### Value and input behavior
@@ -131,6 +132,10 @@ Transform surface normals with `Mat3.normal_from_mat4` instead.
 
 `Vec4#perspective_divide` requires finite, nonzero `w` and raises `ArgumentError`
 otherwise. Use `xyz` to read a direction vector's three spatial components.
+
+`Color` stores components as given. `to_linear` decodes sRGB components for
+lighting and blending, and `to_srgb` encodes linear components for display. Both
+keep alpha unchanged.
 
 `Color.from_hex` accepts 6 or 8 hexadecimal digits, optionally prefixed with one
 `#`; malformed strings raise `ArgumentError`. `to_bytes` and `to_hex` clamp

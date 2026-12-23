@@ -296,4 +296,21 @@ class ColorTest < Test::Unit::TestCase
     c = Larb::Color.new(0.1, 0.2, 0.3, 0.4)
     assert_equal c.inspect, c.to_s
   end
+
+  def test_srgb_conversion_uses_the_standard_transfer_function
+    linear = Larb::Color.new(0.0, 0.5, 1.0, 0.25).to_linear
+    assert_equal 0.0, linear.r
+    assert_in_delta 0.21404114, linear.g, 1e-8
+    assert_in_delta 1.0, linear.b, 1e-15
+    assert_equal 0.25, linear.a
+    assert_equal "#bcbcbcff", Larb::Color.new(0.5, 0.5, 0.5).to_srgb.to_hex
+  end
+
+  def test_srgb_conversion_round_trips_every_byte
+    (0..255).each do |value|
+      color = Larb::Color.from_bytes(value, 0, 255 - value, value)
+      assert_equal color.to_bytes, color.to_linear.to_srgb.to_bytes
+      assert_true color.near?(color.to_srgb.to_linear, 1e-6)
+    end
+  end
 end

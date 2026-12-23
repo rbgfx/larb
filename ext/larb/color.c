@@ -298,6 +298,27 @@ VALUE color_clamp(VALUE self) {
                      clamp_double(a->a, 0.0, 1.0));
 }
 
+static double srgb_to_linear(double value) {
+  return value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4);
+}
+
+static double linear_to_srgb(double value) {
+  return value <= 0.0031308 ? value * 12.92
+                            : 1.055 * pow(value, 1.0 / 2.4) - 0.055;
+}
+
+VALUE color_to_linear(VALUE self) {
+  ColorData *a = color_get(self);
+  return color_build(rb_obj_class(self), srgb_to_linear(a->r),
+                     srgb_to_linear(a->g), srgb_to_linear(a->b), a->a);
+}
+
+VALUE color_to_srgb(VALUE self) {
+  ColorData *a = color_get(self);
+  return color_build(rb_obj_class(self), linear_to_srgb(a->r),
+                     linear_to_srgb(a->g), linear_to_srgb(a->b), a->a);
+}
+
 VALUE color_to_bytes(VALUE self) {
   ColorData *a = color_get(self);
   return rb_ary_new_from_args(4, INT2NUM(color_byte(a->r)), INT2NUM(color_byte(a->g)),
@@ -436,6 +457,8 @@ void Init_color(VALUE module) {
   rb_define_method(cColor, "*", color_mul, 1);
   rb_define_method(cColor, "lerp", color_lerp, 2);
   rb_define_method(cColor, "clamp", color_clamp, 0);
+  rb_define_method(cColor, "to_linear", color_to_linear, 0);
+  rb_define_method(cColor, "to_srgb", color_to_srgb, 0);
   rb_define_method(cColor, "to_bytes", color_to_bytes, 0);
   rb_define_method(cColor, "to_hex", color_to_hex, 0);
   rb_define_method(cColor, "to_vec3", color_to_vec3, 0);
