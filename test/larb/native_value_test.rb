@@ -116,6 +116,24 @@ class NativeValueTest < Test::Unit::TestCase
     end
   end
 
+  def test_equal_components_share_a_hash_key
+    TYPES.each do |klass|
+      value = sample(klass)
+      assert_true value.eql?(sample(klass)), klass.name
+      assert_equal value.hash, sample(klass).hash
+      assert_equal [value], [value, sample(klass)].uniq
+      assert_equal :found, { value => :found }[value.dup]
+      assert_false value.eql?(Class.new(klass).new(*arguments(klass, value.to_a)))
+      assert_false value.eql?(value.to_a)
+
+      changed = klass.new(*arguments(klass, value.to_a.tap { |values| values[-1] = 99 }))
+      assert_false value.eql?(changed)
+      assert_equal 2, [value, changed].uniq.length
+    end
+    assert_equal Larb::Vec2[0.0, 1].hash, Larb::Vec2[-0.0, 1].hash
+    assert_equal 2, [Larb::Vec4[1, 2, 3, 4], Larb::Quat[1, 2, 3, 4]].uniq.length
+  end
+
   def test_to_s_shows_components
     TYPES.each { |klass| assert_equal sample(klass).inspect, sample(klass).to_s, klass.name }
   end

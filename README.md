@@ -91,6 +91,10 @@ All types support independent `dup`/`clone` copies and respect `freeze`, includi
 setters, indexed assignment, `normalize!`, and reinitialization. Failed numeric
 conversion during reinitialization leaves the components unchanged.
 
+Values of the same class with equal components are the same `Hash` key and are
+merged by `uniq`. Freeze a value before you use it as a key, or call `rehash`
+after you change it.
+
 Numeric arguments use Ruby's native numeric conversion. Strings and explicit
 `nil` are rejected with `TypeError`; omitted optional arguments retain their
 defaults. Array constructors require exactly 4 (`Mat2`), 6 (`Mat2d`), 9 (`Mat3`),
