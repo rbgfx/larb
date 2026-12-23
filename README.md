@@ -85,6 +85,30 @@ hex_color = Larb::Color.from_hex("#ff8800")
 blended = red.to_linear.lerp(hex_color.to_linear, 0.5).to_srgb
 ```
 
+### Picking with the mouse
+
+The inverse of the camera matrix turns a pixel into a ray in world space.
+`Mat4#transform_point` divides by `w`, so it accepts the corners of the view
+volume directly. Their coordinates run from -1 to 1:
+
+```ruby
+width, height = 800, 600
+mouse_x, mouse_y = 400, 300
+projection = Larb::Mat4.perspective(Math::PI / 4, width.fdiv(height), 0.1, 100)
+view = Larb::Mat4.look_at(Larb::Vec3[0, 0, 5], Larb::Vec3.zero, Larb::Vec3.up)
+
+x = 2.0 * mouse_x / width - 1
+y = 1 - 2.0 * mouse_y / height
+unproject = (projection * view).inverse
+origin = unproject.transform_point(Larb::Vec3[x, y, -1])
+direction = (unproject.transform_point(Larb::Vec3[x, y, 1]) - origin).normalize
+
+# Does the ray hit the sphere with radius 1 around the origin of the world?
+center = Larb::Vec3.zero
+along = (center - origin).dot(direction)
+hit = along > 0 && (origin + direction * along).distance(center) <= 1
+```
+
 ### Value and input behavior
 
 All types support independent `dup`/`clone` copies and respect `freeze`, including
