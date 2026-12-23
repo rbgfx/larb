@@ -134,6 +134,20 @@ class NativeValueTest < Test::Unit::TestCase
     assert_equal 2, [Larb::Vec4[1, 2, 3, 4], Larb::Quat[1, 2, 3, 4]].uniq.length
   end
 
+  def test_numbers_multiply_from_the_left
+    TYPES.each do |klass|
+      value = sample(klass)
+      [2, 0.5, Rational(1, 2)].each do |number|
+        product = number * value
+        assert_instance_of klass, product
+        assert_equal (value * number).to_a, product.to_a
+      end
+      %i[+ - / % ** <].each { |operator| assert_raise(TypeError) { 2.public_send(operator, value) } }
+      assert_false 2 == value
+      assert_raise(TypeError) { value.coerce("2") }
+    end
+  end
+
   def test_to_s_shows_components
     TYPES.each { |klass| assert_equal sample(klass).inspect, sample(klass).to_s, klass.name }
   end

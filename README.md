@@ -99,7 +99,7 @@ Numeric arguments use Ruby's native numeric conversion. Strings and explicit
 `nil` are rejected with `TypeError`; omitted optional arguments retain their
 defaults. Array constructors require exactly 4 (`Mat2`), 6 (`Mat2d`), 9 (`Mat3`),
 16 (`Mat4`), or 8 (`Quat2`) components. Unsupported multiplication operands raise
-`TypeError`; all matrix types support numeric scalar multiplication.
+`TypeError`; every type supports multiplication by a number on either side.
 
 `near?` uses an absolute tolerance (default `1e-6`) that must be finite and
 positive. NaN components never compare near another value. Normalization uses
