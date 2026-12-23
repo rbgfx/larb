@@ -648,4 +648,5 @@ void Init_mat4(VALUE module) {
   rb_define_method(cMat4, "extract_scale", mat4_extract_scale, 0);
   rb_define_method(cMat4, "extract_rotation", mat4_extract_rotation, 0);
   rb_define_method(cMat4, "inspect", mat4_inspect, 0);
+  rb_define_alias(cMat4, "to_s", "inspect");
 }

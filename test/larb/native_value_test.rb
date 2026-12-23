@@ -116,6 +116,10 @@ class NativeValueTest < Test::Unit::TestCase
     end
   end
 
+  def test_to_s_shows_components
+    TYPES.each { |klass| assert_equal sample(klass).inspect, sample(klass).to_s, klass.name }
+  end
+
   def test_near_rejects_nan_components_and_invalid_tolerances
     TYPES.each do |klass|
       good = sample(klass)
