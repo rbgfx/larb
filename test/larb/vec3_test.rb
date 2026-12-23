@@ -295,6 +295,16 @@ class Vec3Test < Test::Unit::TestCase
     assert_in_delta Math::PI / 2, v1.angle_between(v2), 1e-10
   end
 
+  def test_angle_between_resolves_tiny_angles
+    v = Larb::Vec3.new(1, 0, 0)
+    [1e-3, 1e-7, 1e-9, 1e-12].each do |angle|
+      assert_in_delta 1.0, v.angle_between(Larb::Vec3.new(1, Math.tan(angle), 0)) / angle, 1e-6
+      assert_in_delta 1.0, (Math::PI - v.angle_between(Larb::Vec3.new(-1, Math.tan(angle), 0))) / angle, 1e-3
+    end
+    assert_equal 0.0, v.angle_between(v * 3)
+    assert_equal Math::PI, v.angle_between(v * -3)
+  end
+
   def test_project
     v = Larb::Vec3.new(3, 4, 0)
     onto = Larb::Vec3.new(1, 0, 0)

@@ -333,8 +333,11 @@ VALUE vec3_angle_between(VALUE self, VALUE other) {
   double bv[] = {b->x, b->y, b->z};
   larb_normalize(av, 3);
   larb_normalize(bv, 3);
-  double d = av[0] * bv[0] + av[1] * bv[1] + av[2] * bv[2];
-  return DBL2NUM(acos(clamp_double(d, -1.0, 1.0)));
+  double cosine = av[0] * bv[0] + av[1] * bv[1] + av[2] * bv[2];
+  double sine = hypot(hypot(av[1] * bv[2] - av[2] * bv[1],
+                            av[2] * bv[0] - av[0] * bv[2]),
+                      av[0] * bv[1] - av[1] * bv[0]);
+  return DBL2NUM(atan2(sine, cosine));
 }
 
 VALUE vec3_project(VALUE self, VALUE onto) {

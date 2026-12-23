@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Fix `Quat#to_euler` at a pitch of 90 degrees, where the angles described a different rotation.
+- Resolve small angles in `Vec3#angle_between`, which returned 0 below about 1e-8 radians.
 
 ## 1.0.2 - 2026-09-25
 
