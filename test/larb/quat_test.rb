@@ -175,6 +175,20 @@ class QuatTest < Test::Unit::TestCase
     assert_in_delta 0.3, euler.z, 1e-6
   end
 
+  def test_to_euler_preserves_the_rotation_at_gimbal_lock
+    [Math::PI / 2, -Math::PI / 2].each do |pitch|
+      [0.0, 1e-12, 1e-9, 1e-7, 1e-5].each do |offset|
+        [[0.3, 0.5], [-2.0, 1.0], [3.0, 3.0]].each do |roll, yaw|
+          q = Larb::Quat.from_euler(roll, pitch * (1 - offset), yaw)
+          angles = q.to_euler
+          assert_true angles.to_a.all? { |angle| angle.abs <= Math::PI }
+          rebuilt = Larb::Quat.from_euler(angles.x, angles.y, angles.z)
+          assert_in_delta 1.0, q.dot(rebuilt).abs, 1e-12
+        end
+      end
+    end
+  end
+
   def test_to_mat4
     q = Larb::Quat.from_axis_angle(Larb::Vec3.new(0, 1, 0), Math::PI / 2)
     m = q.to_mat4

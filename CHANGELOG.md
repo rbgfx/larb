@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix `Quat#to_euler` at a pitch of 90 degrees, where the angles described a different rotation.
+
 ## 1.0.2 - 2026-09-25
 
 - Fix installation of the native extension for WASI.

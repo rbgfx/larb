@@ -427,18 +427,20 @@ VALUE quat_to_axis_angle(VALUE self) {
 
 VALUE quat_to_euler(VALUE self) {
   QuatData *a = quat_get(self);
+  double sinp = 2.0 * (a->w * a->y - a->z * a->x);
+  if (fabs(sinp) >= 1.0 - 1e-14) {
+    /* Gimbal lock: only one combination of roll and yaw is defined. */
+    double pi = acos(-1.0);
+    double heading = -copysign(2.0, sinp) * atan2(a->x, a->w);
+    return rb_funcall(cVec3, rb_intern("new"), 3, DBL2NUM(0.0),
+                      DBL2NUM(copysign(pi / 2.0, sinp)),
+                      DBL2NUM(remainder(heading, 2.0 * pi)));
+  }
+  double pitch = asin(sinp);
+
   double sinr_cosp = 2.0 * (a->w * a->x + a->y * a->z);
   double cosr_cosp = 1.0 - 2.0 * (a->x * a->x + a->y * a->y);
   double roll = atan2(sinr_cosp, cosr_cosp);
-
-  double sinp = 2.0 * (a->w * a->y - a->z * a->x);
-  double pitch;
-  double pi = acos(-1.0);
-  if (fabs(sinp) >= 1.0) {
-    pitch = copysign(pi / 2.0, sinp);
-  } else {
-    pitch = asin(sinp);
-  }
 
   double siny_cosp = 2.0 * (a->w * a->z + a->x * a->y);
   double cosy_cosp = 1.0 - 2.0 * (a->y * a->y + a->z * a->z);
