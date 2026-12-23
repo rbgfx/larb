@@ -14,6 +14,8 @@ VALUE mat4_initialize(int argc, VALUE *argv, VALUE self);
 VALUE mat4_aref(VALUE self, VALUE index);
 VALUE mat4_aset(VALUE self, VALUE index, VALUE value);
 VALUE mat4_mul(VALUE self, VALUE other);
+VALUE mat4_transform_point(VALUE self, VALUE point);
+VALUE mat4_transform_direction(VALUE self, VALUE direction);
 VALUE mat4_transpose(VALUE self);
 VALUE mat4_inverse(VALUE self);
 VALUE mat4_to_a(VALUE self);

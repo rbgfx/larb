@@ -377,6 +377,20 @@ VALUE mat4_mul(VALUE self, VALUE other) {
   rb_raise(rb_eTypeError, "unsupported operand for Mat4 multiplication");
 }
 
+VALUE mat4_transform_point(VALUE self, VALUE point) {
+  Vec3Data v = vec3_read(point);
+  return vec4_perspective_divide(
+      mat4_transform(mat4_get(self), v.x, v.y, v.z, 1.0));
+}
+
+VALUE mat4_transform_direction(VALUE self, VALUE direction) {
+  const double *m = mat4_get(self)->data;
+  Vec3Data v = vec3_read(direction);
+  return vec3_build(cVec3, m[0] * v.x + m[4] * v.y + m[8] * v.z,
+                    m[1] * v.x + m[5] * v.y + m[9] * v.z,
+                    m[2] * v.x + m[6] * v.y + m[10] * v.z);
+}
+
 VALUE mat4_transpose(VALUE self) {
   Mat4Data *a = mat4_get(self);
   return mat4_build16(rb_obj_class(self), a->data[0], a->data[4], a->data[8],
@@ -632,6 +646,8 @@ void Init_mat4(VALUE module) {
   rb_define_method(cMat4, "[]", mat4_aref, 1);
   rb_define_method(cMat4, "[]=", mat4_aset, 2);
   rb_define_method(cMat4, "*", mat4_mul, 1);
+  rb_define_method(cMat4, "transform_point", mat4_transform_point, 1);
+  rb_define_method(cMat4, "transform_direction", mat4_transform_direction, 1);
   rb_define_method(cMat4, "transpose", mat4_transpose, 0);
   rb_define_method(cMat4, "inverse", mat4_inverse, 0);
   rb_define_method(cMat4, "to_a", mat4_to_a, 0);

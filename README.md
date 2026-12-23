@@ -71,6 +71,8 @@ scale = Larb::Mat4.scaling(2, 2, 2)
 # Matrix multiplication
 transform = translation * rotation * scale
 transformed_point = transform * v4
+position = transform.transform_point(v3)
+direction = transform.transform_direction(v3)
 
 # Quaternions
 quat = Larb::Quat.from_axis_angle(Larb::Vec3.up, Math::PI / 2)
@@ -122,6 +124,10 @@ the original individual scale signs are not uniquely recoverable. Unsupported
 decompositions raise `ArgumentError`. Matrix inversion uses scaled pivoting;
 singular, numerically singular, non-finite, or non-finitely representable inverse
 results raise `RuntimeError`.
+
+`Mat4#transform_point` applies the whole matrix and divides by `w`.
+`Mat4#transform_direction` ignores translation and does not normalize the result.
+Transform surface normals with `Mat3.normal_from_mat4` instead.
 
 `Vec4#perspective_divide` requires finite, nonzero `w` and raises `ArgumentError`
 otherwise. Use `xyz` to read a direction vector's three spatial components.

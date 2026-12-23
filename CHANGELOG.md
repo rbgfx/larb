@@ -6,6 +6,7 @@
 - Resolve small angles in `Vec3#angle_between`, which returned 0 below about 1e-8 radians.
 - Show components in `Mat4#to_s`, as every other type does.
 - Speed up operations between vectors, matrices, and quaternions by reading operands directly.
+- Add `Mat4#transform_point` and `Mat4#transform_direction`, which return a `Vec3`.
 
 ## 1.0.2 - 2026-09-25
 

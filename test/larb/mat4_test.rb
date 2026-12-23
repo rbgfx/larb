@@ -338,6 +338,24 @@ class Mat4Test < Test::Unit::TestCase
     end
   end
 
+  def test_transform_point_applies_translation_and_projection
+    affine = Larb::Mat4.trs(Larb::Vec3.new(1, 2, 3), Larb::Quat.from_axis_angle(Larb::Vec3.up, Math::PI / 2), Larb::Vec3.new(2, 2, 2))
+    assert_true affine.transform_point(Larb::Vec3.new(1, 0, 0)).near?(Larb::Vec3.new(1, 2, 1))
+
+    projection = Larb::Mat4.perspective(Math::PI / 2, 1, 1, 10)
+    assert_true projection.transform_point(Larb::Vec3.new(1, 1, -2)).near?((projection * Larb::Vec3.new(1, 1, -2)).perspective_divide)
+    assert_raise(ArgumentError) { projection.transform_point(Larb::Vec3.zero) }
+  end
+
+  def test_transform_direction_ignores_translation
+    matrix = Larb::Mat4.trs(Larb::Vec3.new(1, 2, 3), Larb::Quat.from_axis_angle(Larb::Vec3.up, Math::PI / 2), Larb::Vec3.new(2, 2, 2))
+    assert_instance_of Larb::Vec3, matrix.transform_direction(Larb::Vec3.right)
+    assert_true matrix.transform_direction(Larb::Vec3.right).near?(Larb::Vec3.new(0, 0, -2))
+    [:transform_point, :transform_direction].each do |method|
+      assert_raise(NoMethodError) { matrix.public_send(method, nil) }
+    end
+  end
+
   private
 
   def assert_finite_close(expected, actual)
