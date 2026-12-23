@@ -55,14 +55,63 @@ static void define_scalar(void) {
   }
 }
 
+typedef struct {
+  const char *name;
+  VALUE (*to_a)(VALUE self);
+  VALUE (*initialize)(int argc, VALUE *argv, VALUE self);
+  int from_array;
+} LarbType;
+
+static const LarbType types[] = {
+    {"Vec2", vec2_to_a, vec2_initialize, 0},
+    {"Vec3", vec3_to_a, vec3_initialize, 0},
+    {"Vec4", vec4_to_a, vec4_initialize, 0},
+    {"Mat2", mat2_to_a, mat2_initialize, 1},
+    {"Mat2d", mat2d_to_a, mat2d_initialize, 1},
+    {"Mat3", mat3_to_a, mat3_initialize, 1},
+    {"Mat4", mat4_to_a, mat4_initialize, 1},
+    {"Quat", quat_to_a, quat_initialize, 0},
+    {"Quat2", quat2_to_a, quat2_initialize, 1},
+    {"Color", color_to_a, color_initialize, 0},
+};
+#define TYPE_COUNT (sizeof(types) / sizeof(types[0]))
+
+static const LarbType *larb_type(VALUE self) {
+  for (size_t i = 0; i < TYPE_COUNT; i++) {
+    VALUE klass = rb_const_get(mLarb, rb_intern(types[i].name));
+    if (rb_obj_is_kind_of(self, klass)) return &types[i];
+  }
+  rb_raise(rb_eTypeError, "not a Larb value");
+}
+
+/* Marshal calls these for native data and keeps instance variables itself.
+ * They bypass overrides, so subclasses may change initialize. */
+static VALUE larb_dump_data(VALUE self) {
+  return larb_type(self)->to_a(self);
+}
+
+static VALUE larb_load_data(VALUE self, VALUE data) {
+  const LarbType *type = larb_type(self);
+  if (type->from_array) return type->initialize(1, &data, self);
+
+  Check_Type(data, T_ARRAY);
+  VALUE values[4];
+  long count = RARRAY_LEN(type->to_a(self));
+  if (RARRAY_LEN(data) != count) {
+    rb_raise(rb_eArgError, "expected %ld components", count);
+  }
+  for (long i = 0; i < count; i++) values[i] = rb_ary_entry(data, i);
+  return type->initialize((int)count, values, self);
+}
+
 static void define_shared_methods(void) {
-  const char *names[] = {"Vec2", "Vec3", "Vec4", "Mat2", "Mat2d",
-                         "Mat3", "Mat4", "Quat", "Quat2", "Color"};
-  for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
-    VALUE klass = rb_const_get(mLarb, rb_intern(names[i]));
+  for (size_t i = 0; i < TYPE_COUNT; i++) {
+    VALUE klass = rb_const_get(mLarb, rb_intern(types[i].name));
     rb_define_method(klass, "eql?", larb_eql, 1);
     rb_define_method(klass, "hash", larb_hash, 0);
     rb_define_method(klass, "coerce", larb_coerce, 1);
+    rb_define_private_method(klass, "_dump_data", larb_dump_data, 0);
+    rb_define_private_method(klass, "_load_data", larb_load_data, 1);
   }
 }
 

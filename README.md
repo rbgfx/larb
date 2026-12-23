@@ -93,7 +93,8 @@ conversion during reinitialization leaves the components unchanged.
 
 Values of the same class with equal components are the same `Hash` key and are
 merged by `uniq`. Freeze a value before you use it as a key, or call `rehash`
-after you change it.
+after you change it. Every type works with `Marshal`, for deep copies and for
+passing values between processes.
 
 Numeric arguments use Ruby's native numeric conversion. Strings and explicit
 `nil` are rejected with `TypeError`; omitted optional arguments retain their

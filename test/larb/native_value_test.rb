@@ -134,6 +134,42 @@ class NativeValueTest < Test::Unit::TestCase
     assert_equal 2, [Larb::Vec4[1, 2, 3, 4], Larb::Quat[1, 2, 3, 4]].uniq.length
   end
 
+  class Tagged < Larb::Vec3
+    attr_reader :tag
+
+    def initialize(tag)
+      super(1, 2, 3)
+      @tag = tag
+    end
+  end
+
+  def test_marshal_round_trip
+    TYPES.each do |klass|
+      value = sample(klass).freeze
+      copy = Marshal.load(Marshal.dump(value))
+      assert_instance_of klass, copy
+      assert_equal value.to_a, copy.to_a
+      assert_false copy.frozen?
+    end
+    vector = Larb::Vec3[-0.0, Float::INFINITY, Float::MIN * Float::EPSILON]
+    assert_equal vector.to_a.pack("G*"), Marshal.load(Marshal.dump(vector)).to_a.pack("G*")
+    copy = Marshal.load(Marshal.dump([Tagged.new("a")])).first
+    assert_equal [Tagged, "a", [1.0, 2.0, 3.0]], [copy.class, copy.tag, copy.to_a]
+  end
+
+  def test_marshal_rejects_malformed_components
+    TYPES.each do |klass|
+      count = klass.new.to_a.length
+      dump = Marshal.dump(sample(klass))
+      header = dump[0, dump.index("[")]
+      load = ->(data) { Marshal.load(header + Marshal.dump(data)[2..]) }
+      assert_equal [1.0] * count, load.call([1] * count).to_a
+      [[1] * (count - 1), [1] * (count + 1), [nil] * count, "text", nil].each do |data|
+        assert_raise(ArgumentError, TypeError) { load.call(data) }
+      end
+    end
+  end
+
   def test_numbers_multiply_from_the_left
     TYPES.each do |klass|
       value = sample(klass)

@@ -11,6 +11,7 @@
 - Add `Color#to_linear` and `Color#to_srgb`.
 - Accept a number on the left of a multiplication, as in `2 * vector`.
 - Compare every type by components in `eql?` and `hash`, so equal values work with `Hash`, `Set`, and `Array#uniq`.
+- Support `Marshal` for every type.
 
 ## 1.0.2 - 2026-09-25
 
