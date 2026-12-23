@@ -6,20 +6,16 @@
 
 #include <math.h>
 
-static void mat4_free(void *ptr) {
-  xfree(ptr);
-}
-
 static size_t mat4_memsize(const void *ptr) {
-  return sizeof(Mat4Data);
+  return LARB_MEMSIZE(Mat4Data);
 }
 
 static const rb_data_type_t mat4_type = {
     "Mat4",
-    {0, mat4_free, mat4_memsize},
+    {0, RUBY_DEFAULT_FREE, mat4_memsize},
     0,
     0,
-    RUBY_TYPED_FREE_IMMEDIATELY,
+    LARB_TYPED_FLAGS,
 };
 
 static VALUE cMat4 = Qnil;
@@ -68,7 +64,8 @@ static inline void cross3(double ax, double ay, double az, double bx,
 }
 
 VALUE mat4_alloc(VALUE klass) {
-  Mat4Data *data = ALLOC(Mat4Data);
+  Mat4Data *data = NULL;
+  VALUE obj = TypedData_Make_Struct(klass, Mat4Data, &mat4_type, data);
   for (int i = 0; i < 16; i++) {
     data->data[i] = 0.0;
   }
@@ -76,7 +73,7 @@ VALUE mat4_alloc(VALUE klass) {
   data->data[5] = 1.0;
   data->data[10] = 1.0;
   data->data[15] = 1.0;
-  return TypedData_Wrap_Struct(klass, &mat4_type, data);
+  return obj;
 }
 
 VALUE mat4_initialize(int argc, VALUE *argv, VALUE self) {

@@ -2,20 +2,16 @@
 
 #include <math.h>
 
-static void vec2_free(void *ptr) {
-  xfree(ptr);
-}
-
 static size_t vec2_memsize(const void *ptr) {
-  return sizeof(Vec2Data);
+  return LARB_MEMSIZE(Vec2Data);
 }
 
 static const rb_data_type_t vec2_type = {
     "Vec2",
-    {0, vec2_free, vec2_memsize},
+    {0, RUBY_DEFAULT_FREE, vec2_memsize},
     0,
     0,
-    RUBY_TYPED_FREE_IMMEDIATELY,
+    LARB_TYPED_FLAGS,
 };
 
 static VALUE cVec2 = Qnil;
@@ -43,10 +39,11 @@ Vec2Data vec2_read(VALUE value) {
 }
 
 VALUE vec2_alloc(VALUE klass) {
-  Vec2Data *data = ALLOC(Vec2Data);
+  Vec2Data *data = NULL;
+  VALUE obj = TypedData_Make_Struct(klass, Vec2Data, &vec2_type, data);
   data->x = 0.0;
   data->y = 0.0;
-  return TypedData_Wrap_Struct(klass, &vec2_type, data);
+  return obj;
 }
 
 VALUE vec2_initialize(int argc, VALUE *argv, VALUE self) {

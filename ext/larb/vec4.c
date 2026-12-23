@@ -3,20 +3,16 @@
 
 #include <math.h>
 
-static void vec4_free(void *ptr) {
-  xfree(ptr);
-}
-
 static size_t vec4_memsize(const void *ptr) {
-  return sizeof(Vec4Data);
+  return LARB_MEMSIZE(Vec4Data);
 }
 
 static const rb_data_type_t vec4_type = {
     "Vec4",
-    {0, vec4_free, vec4_memsize},
+    {0, RUBY_DEFAULT_FREE, vec4_memsize},
     0,
     0,
-    RUBY_TYPED_FREE_IMMEDIATELY,
+    LARB_TYPED_FLAGS,
 };
 
 static VALUE cVec4 = Qnil;
@@ -49,12 +45,13 @@ Vec4Data vec4_read(VALUE value) {
 }
 
 VALUE vec4_alloc(VALUE klass) {
-  Vec4Data *data = ALLOC(Vec4Data);
+  Vec4Data *data = NULL;
+  VALUE obj = TypedData_Make_Struct(klass, Vec4Data, &vec4_type, data);
   data->x = 0.0;
   data->y = 0.0;
   data->z = 0.0;
   data->w = 1.0;
-  return TypedData_Wrap_Struct(klass, &vec4_type, data);
+  return obj;
 }
 
 VALUE vec4_initialize(int argc, VALUE *argv, VALUE self) {

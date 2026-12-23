@@ -3,8 +3,21 @@
 
 #include <ruby.h>
 #include <math.h>
+#include <ruby/version.h>
 
 extern VALUE mLarb;
+
+/* The components hold no references, so objects need no write barriers and can
+ * live inside their slots where Ruby supports that. */
+#if RUBY_API_VERSION_CODE >= 30300
+#define LARB_TYPED_FLAGS                                                      \
+  (RUBY_TYPED_FREE_IMMEDIATELY | RUBY_TYPED_WB_PROTECTED | RUBY_TYPED_EMBEDDABLE)
+/* ObjectSpace counts embedded components as part of the slot. */
+#define LARB_MEMSIZE(type) 0
+#else
+#define LARB_TYPED_FLAGS (RUBY_TYPED_FREE_IMMEDIATELY | RUBY_TYPED_WB_PROTECTED)
+#define LARB_MEMSIZE(type) sizeof(type)
+#endif
 
 static inline void larb_normalize(double *values, size_t count) {
   double scale = 0.0;

@@ -3,20 +3,16 @@
 
 #include <math.h>
 
-static void mat2_free(void *ptr) {
-  xfree(ptr);
-}
-
 static size_t mat2_memsize(const void *ptr) {
-  return sizeof(Mat2Data);
+  return LARB_MEMSIZE(Mat2Data);
 }
 
 static const rb_data_type_t mat2_type = {
     "Mat2",
-    {0, mat2_free, mat2_memsize},
+    {0, RUBY_DEFAULT_FREE, mat2_memsize},
     0,
     0,
-    RUBY_TYPED_FREE_IMMEDIATELY,
+    LARB_TYPED_FLAGS,
 };
 
 static VALUE cMat2 = Qnil;
@@ -40,12 +36,13 @@ static VALUE mat2_build(VALUE klass, double a0, double a1, double a2,
 }
 
 VALUE mat2_alloc(VALUE klass) {
-  Mat2Data *data = ALLOC(Mat2Data);
+  Mat2Data *data = NULL;
+  VALUE obj = TypedData_Make_Struct(klass, Mat2Data, &mat2_type, data);
   data->data[0] = 1.0;
   data->data[1] = 0.0;
   data->data[2] = 0.0;
   data->data[3] = 1.0;
-  return TypedData_Wrap_Struct(klass, &mat2_type, data);
+  return obj;
 }
 
 VALUE mat2_initialize(int argc, VALUE *argv, VALUE self) {

@@ -4,20 +4,16 @@
 
 #include <math.h>
 
-static void mat3_free(void *ptr) {
-  xfree(ptr);
-}
-
 static size_t mat3_memsize(const void *ptr) {
-  return sizeof(Mat3Data);
+  return LARB_MEMSIZE(Mat3Data);
 }
 
 static const rb_data_type_t mat3_type = {
     "Mat3",
-    {0, mat3_free, mat3_memsize},
+    {0, RUBY_DEFAULT_FREE, mat3_memsize},
     0,
     0,
-    RUBY_TYPED_FREE_IMMEDIATELY,
+    LARB_TYPED_FLAGS,
 };
 
 static VALUE cMat3 = Qnil;
@@ -46,7 +42,8 @@ static VALUE mat3_build9(VALUE klass, double v0, double v1, double v2,
 }
 
 VALUE mat3_alloc(VALUE klass) {
-  Mat3Data *data = ALLOC(Mat3Data);
+  Mat3Data *data = NULL;
+  VALUE obj = TypedData_Make_Struct(klass, Mat3Data, &mat3_type, data);
   data->data[0] = 1.0;
   data->data[1] = 0.0;
   data->data[2] = 0.0;
@@ -56,7 +53,7 @@ VALUE mat3_alloc(VALUE klass) {
   data->data[6] = 0.0;
   data->data[7] = 0.0;
   data->data[8] = 1.0;
-  return TypedData_Wrap_Struct(klass, &mat3_type, data);
+  return obj;
 }
 
 VALUE mat3_initialize(int argc, VALUE *argv, VALUE self) {

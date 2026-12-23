@@ -2,20 +2,16 @@
 
 #include <math.h>
 
-static void color_free(void *ptr) {
-  xfree(ptr);
-}
-
 static size_t color_memsize(const void *ptr) {
-  return sizeof(ColorData);
+  return LARB_MEMSIZE(ColorData);
 }
 
 static const rb_data_type_t color_type = {
     "Color",
-    {0, color_free, color_memsize},
+    {0, RUBY_DEFAULT_FREE, color_memsize},
     0,
     0,
-    RUBY_TYPED_FREE_IMMEDIATELY,
+    LARB_TYPED_FLAGS,
 };
 
 static VALUE cColor = Qnil;
@@ -110,12 +106,13 @@ static VALUE color_set_a(VALUE self, VALUE value) {
 }
 
 VALUE color_alloc(VALUE klass) {
-  ColorData *data = ALLOC(ColorData);
+  ColorData *data = NULL;
+  VALUE obj = TypedData_Make_Struct(klass, ColorData, &color_type, data);
   data->r = 0.0;
   data->g = 0.0;
   data->b = 0.0;
   data->a = 1.0;
-  return TypedData_Wrap_Struct(klass, &color_type, data);
+  return obj;
 }
 
 VALUE color_initialize(int argc, VALUE *argv, VALUE self) {

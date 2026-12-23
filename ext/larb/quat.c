@@ -3,20 +3,16 @@
 
 #include <math.h>
 
-static void quat_free(void *ptr) {
-  xfree(ptr);
-}
-
 static size_t quat_memsize(const void *ptr) {
-  return sizeof(QuatData);
+  return LARB_MEMSIZE(QuatData);
 }
 
 static const rb_data_type_t quat_type = {
     "Quat",
-    {0, quat_free, quat_memsize},
+    {0, RUBY_DEFAULT_FREE, quat_memsize},
     0,
     0,
-    RUBY_TYPED_FREE_IMMEDIATELY,
+    LARB_TYPED_FLAGS,
 };
 
 static VALUE cQuat = Qnil;
@@ -75,12 +71,13 @@ static VALUE quat_initialize_copy(VALUE self, VALUE other) {
 }
 
 VALUE quat_alloc(VALUE klass) {
-  QuatData *data = ALLOC(QuatData);
+  QuatData *data = NULL;
+  VALUE obj = TypedData_Make_Struct(klass, QuatData, &quat_type, data);
   data->x = 0.0;
   data->y = 0.0;
   data->z = 0.0;
   data->w = 1.0;
-  return TypedData_Wrap_Struct(klass, &quat_type, data);
+  return obj;
 }
 
 VALUE quat_initialize(int argc, VALUE *argv, VALUE self) {

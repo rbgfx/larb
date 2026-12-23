@@ -4,20 +4,16 @@
 
 #include <math.h>
 
-static void quat2_free(void *ptr) {
-  xfree(ptr);
-}
-
 static size_t quat2_memsize(const void *ptr) {
-  return sizeof(Quat2Data);
+  return LARB_MEMSIZE(Quat2Data);
 }
 
 static const rb_data_type_t quat2_type = {
     "Quat2",
-    {0, quat2_free, quat2_memsize},
+    {0, RUBY_DEFAULT_FREE, quat2_memsize},
     0,
     0,
-    RUBY_TYPED_FREE_IMMEDIATELY,
+    LARB_TYPED_FLAGS,
 };
 
 static VALUE cQuat2 = Qnil;
@@ -135,7 +131,8 @@ static VALUE quat2_class_from_mat4(VALUE klass, VALUE mat4) {
 }
 
 VALUE quat2_alloc(VALUE klass) {
-  Quat2Data *data = ALLOC(Quat2Data);
+  Quat2Data *data = NULL;
+  VALUE obj = TypedData_Make_Struct(klass, Quat2Data, &quat2_type, data);
   data->data[0] = 0.0;
   data->data[1] = 0.0;
   data->data[2] = 0.0;
@@ -144,7 +141,7 @@ VALUE quat2_alloc(VALUE klass) {
   data->data[5] = 0.0;
   data->data[6] = 0.0;
   data->data[7] = 0.0;
-  return TypedData_Wrap_Struct(klass, &quat2_type, data);
+  return obj;
 }
 
 VALUE quat2_initialize(int argc, VALUE *argv, VALUE self) {

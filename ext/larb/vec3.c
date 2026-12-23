@@ -2,20 +2,16 @@
 
 #include <math.h>
 
-static void vec3_free(void *ptr) {
-  xfree(ptr);
-}
-
 static size_t vec3_memsize(const void *ptr) {
-  return sizeof(Vec3Data);
+  return LARB_MEMSIZE(Vec3Data);
 }
 
 static const rb_data_type_t vec3_type = {
     "Vec3",
-    {0, vec3_free, vec3_memsize},
+    {0, RUBY_DEFAULT_FREE, vec3_memsize},
     0,
     0,
-    RUBY_TYPED_FREE_IMMEDIATELY,
+    LARB_TYPED_FLAGS,
 };
 
 static VALUE cVec3 = Qnil;
@@ -55,11 +51,12 @@ static double clamp_double(double value, double min, double max) {
 }
 
 VALUE vec3_alloc(VALUE klass) {
-  Vec3Data *data = ALLOC(Vec3Data);
+  Vec3Data *data = NULL;
+  VALUE obj = TypedData_Make_Struct(klass, Vec3Data, &vec3_type, data);
   data->x = 0.0;
   data->y = 0.0;
   data->z = 0.0;
-  return TypedData_Wrap_Struct(klass, &vec3_type, data);
+  return obj;
 }
 
 VALUE vec3_initialize(int argc, VALUE *argv, VALUE self) {
