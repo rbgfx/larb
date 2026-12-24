@@ -119,6 +119,27 @@ local.distance_to_box(Larb::Vec3[-1, -1, -1], Larb::Vec3[1, 1, 1])
 ground below a character. The shapes and the origin can be any objects with `x`, `y`,
 and `z`, such as the vectors of [Riggle](https://github.com/rbgfx/riggle).
 
+### Skipping what the camera does not see
+
+`Frustum` is the space that a camera sees. Test the box around each model before you
+draw it. With the model matrix included, the box counts in the space of the model:
+
+```ruby
+camera = Larb::Mat4.perspective(Math::PI / 4, 16.0 / 9, 0.1, 100) *
+         Larb::Mat4.look_at(Larb::Vec3[0, 0, 5], Larb::Vec3.zero, Larb::Vec3.up)
+low, high = Larb::Vec3[-1, -1, -1], Larb::Vec3[1, 1, 1]
+
+visible = [0, 20, -1].select do |x|
+  Larb::Frustum.new(camera * Larb::Mat4.translation(x, 0, 0)).intersects_box?(low, high)
+end
+p visible # => [0, -1]
+```
+
+`Frustum.new(camera).intersects_sphere?(center, radius)` tests a sphere in world space.
+Both methods return `false` only for what is outside, so a shape near an edge can count
+as visible although it is not. The corners and the center can be any objects with `x`, `y`,
+and `z`, such as the `bounds` of a Riggle model.
+
 ### Posing a skeleton
 
 Keep the rotation of each bone in a quaternion. `slerp` blends two poses, and

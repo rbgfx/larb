@@ -4,6 +4,7 @@
 
 - Add `Ray`, which finds the distance to planes, spheres, boxes, and triangles, and `Ray.through` for the pixel below the mouse.
 - Add `Mat4#transform_points` for an array of points, which takes about half the time of `transform_point` for each.
+- Add `Frustum`, which tells whether a camera sees a box or a sphere, to skip models that are outside of the image.
 
 ## 1.1.0 - 2026-12-24
 
