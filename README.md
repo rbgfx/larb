@@ -19,6 +19,7 @@ Larb provides vector, matrix, quaternion, and color types for graphics and mathe
 
 - Vec2/3/4 vectors, matrix types, and affine transforms.
 - Quaternions and dual quaternions for rotation and skinning math.
+- Rays that find planes, spheres, boxes, and triangles.
 - Color construction, interpolation, and hexadecimal conversion.
 
 ## Installation
@@ -87,9 +88,8 @@ blended = red.to_linear.lerp(hex_color.to_linear, 0.5).to_srgb
 
 ### Picking with the mouse
 
-The inverse of the camera matrix turns a pixel into a ray in world space.
-`Mat4#transform_point` divides by `w`, so it accepts the corners of the view
-volume directly. Their coordinates run from -1 to 1:
+`Ray.through` turns a pixel into a ray in world space. Each `distance_to` method
+returns how far away the ray meets a shape, or `nil` when it misses:
 
 ```ruby
 width, height = 800, 600
@@ -97,17 +97,27 @@ mouse_x, mouse_y = 400, 300
 projection = Larb::Mat4.perspective(Math::PI / 4, width.fdiv(height), 0.1, 100)
 view = Larb::Mat4.look_at(Larb::Vec3[0, 0, 5], Larb::Vec3.zero, Larb::Vec3.up)
 
-x = 2.0 * mouse_x / width - 1
-y = 1 - 2.0 * mouse_y / height
-unproject = (projection * view).inverse
-origin = unproject.transform_point(Larb::Vec3[x, y, -1])
-direction = (unproject.transform_point(Larb::Vec3[x, y, 1]) - origin).normalize
-
-# Does the ray hit the sphere with radius 1 around the origin of the world?
-center = Larb::Vec3.zero
-along = (center - origin).dot(direction)
-hit = along > 0 && (origin + direction * along).distance(center) <= 1
+ray = Larb::Ray.through(mouse_x, mouse_y, width, height, projection * view)
+distance = ray.distance_to_sphere(Larb::Vec3.zero, 1)
+puts "hit at #{ray.at(distance)}" if distance
 ```
+
+The other shapes are `distance_to_plane(point, normal)`, `distance_to_box(min, max)` with
+sides along the axes, and `distance_to_triangle(a, b, c)`. To pick one of several
+objects, take the one with the smallest distance. To test a box or a mesh that was
+moved by a matrix, move the ray into its space instead. Distances then count in the
+units of that space:
+
+```ruby
+model = Larb::Mat4.trs(Larb::Vec3[0, 0, -2], Larb::Quat.from_axis_angle(Larb::Vec3.up, 0.5), Larb::Vec3.one)
+into = model.inverse
+local = Larb::Ray.new(into.transform_point(ray.origin), into.transform_direction(ray.direction))
+local.distance_to_box(Larb::Vec3[-1, -1, -1], Larb::Vec3[1, 1, 1])
+```
+
+`Larb::Ray.new(origin, direction)` makes a ray from any point, for example to find the
+ground below a character. The shapes and the origin can be any objects with `x`, `y`,
+and `z`, such as the vectors of [Riggle](https://github.com/rbgfx/riggle).
 
 ### Posing a skeleton
 
@@ -179,6 +189,7 @@ singular, numerically singular, non-finite, or non-finitely representable invers
 results raise `RuntimeError`.
 
 `Mat4#transform_point` applies the whole matrix and divides by `w`.
+`Mat4#transform_points` does the same for an array of points, in about half the time.
 `Mat4#transform_direction` ignores translation and does not normalize the result.
 Transform surface normals with `Mat3.normal_from_mat4` instead.
 

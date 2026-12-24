@@ -362,4 +362,27 @@ class Mat4Test < Test::Unit::TestCase
     assert actual.all?(&:finite?), actual.inspect
     expected.zip(actual).each { |a, b| assert_in_delta a, b, 1e-9 }
   end
+
+  def test_transform_points
+    matrix = Larb::Mat4.perspective(1.0, 1.5, 0.1, 10) * Larb::Mat4.translation(1, 2, -3)
+    points = [Larb::Vec3[1, 2, 3], Struct.new(:x, :y, :z).new(-1, 0, 0.5), Larb::Vec3[0.1, 0, 0]]
+
+    assert_equal points.map { |point| matrix.transform_point(point) }, matrix.transform_points(points)
+    assert_equal [], matrix.transform_points([])
+    assert_raise(TypeError) { matrix.transform_points(points.first) }
+    assert_raise(NoMethodError) { matrix.transform_points([nil]) }
+    assert_raise(ArgumentError) { matrix.transform_points([Larb::Vec3[0, 0, 3]]) }
+  end
+
+  def test_transform_points_while_reading_a_point_changes_everything
+    matrix = Larb::Mat4.translation(1, 0, 0)
+    points = []
+    greedy = Object.new
+    greedy.define_singleton_method(:x) { points.clear; matrix[12] = 99; GC.start; 1 }
+    greedy.define_singleton_method(:y) { 2 }
+    greedy.define_singleton_method(:z) { 3 }
+    points.push(Larb::Vec3.zero, greedy, Larb::Vec3.zero)
+
+    assert_equal [Larb::Vec3[1, 0, 0], Larb::Vec3[2, 2, 3]], matrix.transform_points(points)
+  end
 end

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add `Ray`, which finds the distance to planes, spheres, boxes, and triangles, and `Ray.through` for the pixel below the mouse.
+- Add `Mat4#transform_points` for an array of points, which takes about half the time of `transform_point` for each.
+
 ## 1.1.0 - 2026-12-24
 
 - Fix `Quat#to_euler` at a pitch of 90 degrees, where the angles described a different rotation.

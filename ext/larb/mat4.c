@@ -380,6 +380,26 @@ VALUE mat4_transform_point(VALUE self, VALUE point) {
       mat4_transform(mat4_get(self), v.x, v.y, v.z, 1.0));
 }
 
+VALUE mat4_transform_points(VALUE self, VALUE points) {
+  /* Reading a point can run Ruby code, which may change self or the array. */
+  const Mat4Data matrix = *mat4_get(self);
+  const double *m = matrix.data;
+  Check_Type(points, T_ARRAY);
+  VALUE result = rb_ary_new_capa(RARRAY_LEN(points));
+  for (long i = 0; i < RARRAY_LEN(points); i++) {
+    Vec3Data v = vec3_read(rb_ary_entry(points, i));
+    double w = m[3] * v.x + m[7] * v.y + m[11] * v.z + m[15];
+    if (!isfinite(w) || w == 0.0) {
+      rb_raise(rb_eArgError, "w must be finite and nonzero for perspective division");
+    }
+    rb_ary_push(result,
+                vec3_build(cVec3, (m[0] * v.x + m[4] * v.y + m[8] * v.z + m[12]) / w,
+                           (m[1] * v.x + m[5] * v.y + m[9] * v.z + m[13]) / w,
+                           (m[2] * v.x + m[6] * v.y + m[10] * v.z + m[14]) / w));
+  }
+  return result;
+}
+
 VALUE mat4_transform_direction(VALUE self, VALUE direction) {
   const double *m = mat4_get(self)->data;
   Vec3Data v = vec3_read(direction);
@@ -644,6 +664,7 @@ void Init_mat4(VALUE module) {
   rb_define_method(cMat4, "[]=", mat4_aset, 2);
   rb_define_method(cMat4, "*", mat4_mul, 1);
   rb_define_method(cMat4, "transform_point", mat4_transform_point, 1);
+  rb_define_method(cMat4, "transform_points", mat4_transform_points, 1);
   rb_define_method(cMat4, "transform_direction", mat4_transform_direction, 1);
   rb_define_method(cMat4, "transpose", mat4_transpose, 0);
   rb_define_method(cMat4, "inverse", mat4_inverse, 0);
