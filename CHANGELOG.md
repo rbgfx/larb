@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 - 2026-12-25
 
 - Add `floor`, `ceil`, `round`, `abs`, `min`, `max`, `project`, and `reject` to `Vec2`, as `Vec3` has them. `(position / 16).floor` is the tile that a position is in.
 
