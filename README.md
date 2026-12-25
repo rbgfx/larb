@@ -121,6 +121,22 @@ local.distance_to_box(Larb::Vec3[-1, -1, -1], Larb::Vec3[1, 1, 1])
 ground below a character. The shapes and the origin can be any objects with `x`, `y`,
 and `z`, such as the vectors of [Riggle](https://github.com/rbgfx/riggle).
 
+### Following a target
+
+`move_toward` moves a `Vec2` or `Vec3` closer to a target by at most a distance, and stops exactly there.
+`rotate_toward` turns a `Quat` by at most an angle, the short way round. Multiply a speed by the time
+since the last frame, so that the movement does not depend on the frame rate:
+
+```ruby
+seconds = 1 / 60.0
+enemy = Larb::Vec3.new(0, 0, 0)
+player = Larb::Vec3.new(8, 0, -6)
+facing = Larb::Quat.identity
+
+enemy = enemy.move_toward(player, 3.0 * seconds) # 3 units per second
+facing = facing.rotate_toward(Larb::Quat.between(Larb::Vec3.forward, player - enemy), Math::PI * seconds)
+```
+
 ### Labels on 3D objects
 
 `Mat4#project` is the opposite of `Ray.through`. It returns the pixel at which a point

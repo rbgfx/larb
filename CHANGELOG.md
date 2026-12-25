@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add `move_toward` to `Vec2` and `Vec3`, and `Quat#rotate_toward`, for enemies, cameras, and other things that follow a target at a steady speed.
+
 ## 1.3.0 - 2026-12-25
 
 - Add `floor`, `ceil`, `round`, `abs`, `min`, `max`, `project`, and `reject` to `Vec2`, as `Vec3` has them. `(position / 16).floor` is the tile that a position is in.
