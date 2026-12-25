@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add `floor`, `ceil`, `round`, `abs`, `min`, `max`, `project`, and `reject` to `Vec2`, as `Vec3` has them. `(position / 16).floor` is the tile that a position is in.
+
 ## 1.2.0 - 2026-12-25
 
 - Add `Quat.between` for the shortest rotation from one direction to another, for example to place a model on a slope.

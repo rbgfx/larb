@@ -281,6 +281,52 @@ VALUE vec2_reflect(VALUE self, VALUE normal) {
                     a->y - n->y * (2.0 * dot));
 }
 
+VALUE vec2_project(VALUE self, VALUE onto) {
+  Vec2Data *a = vec2_get(self);
+  Vec2Data *b = vec2_get(onto);
+  double direction[] = {b->x, b->y};
+  larb_normalize(direction, 2);
+  double scale = a->x * direction[0] + a->y * direction[1];
+  return vec2_build(rb_obj_class(self), direction[0] * scale,
+                    direction[1] * scale);
+}
+
+VALUE vec2_reject(VALUE self, VALUE from) {
+  return vec2_sub(self, vec2_project(self, from));
+}
+
+VALUE vec2_min(VALUE self, VALUE other) {
+  Vec2Data *a = vec2_get(self);
+  Vec2Data *b = vec2_get(other);
+  return vec2_build(rb_obj_class(self), fmin(a->x, b->x), fmin(a->y, b->y));
+}
+
+VALUE vec2_max(VALUE self, VALUE other) {
+  Vec2Data *a = vec2_get(self);
+  Vec2Data *b = vec2_get(other);
+  return vec2_build(rb_obj_class(self), fmax(a->x, b->x), fmax(a->y, b->y));
+}
+
+VALUE vec2_abs(VALUE self) {
+  Vec2Data *a = vec2_get(self);
+  return vec2_build(rb_obj_class(self), fabs(a->x), fabs(a->y));
+}
+
+VALUE vec2_floor(VALUE self) {
+  Vec2Data *a = vec2_get(self);
+  return vec2_build(rb_obj_class(self), floor(a->x), floor(a->y));
+}
+
+VALUE vec2_ceil(VALUE self) {
+  Vec2Data *a = vec2_get(self);
+  return vec2_build(rb_obj_class(self), ceil(a->x), ceil(a->y));
+}
+
+VALUE vec2_round(VALUE self) {
+  Vec2Data *a = vec2_get(self);
+  return vec2_build(rb_obj_class(self), round(a->x), round(a->y));
+}
+
 VALUE vec2_clamp_length(VALUE self, VALUE max_length) {
   Vec2Data *a = vec2_get(self);
   double max_len = NUM2DBL(max_length);
@@ -363,6 +409,14 @@ void Init_vec2(VALUE module) {
   rb_define_method(cVec2, "cross", vec2_cross, 1);
   rb_define_method(cVec2, "perpendicular", vec2_perpendicular, 0);
   rb_define_method(cVec2, "reflect", vec2_reflect, 1);
+  rb_define_method(cVec2, "project", vec2_project, 1);
+  rb_define_method(cVec2, "reject", vec2_reject, 1);
+  rb_define_method(cVec2, "min", vec2_min, 1);
+  rb_define_method(cVec2, "max", vec2_max, 1);
+  rb_define_method(cVec2, "abs", vec2_abs, 0);
+  rb_define_method(cVec2, "floor", vec2_floor, 0);
+  rb_define_method(cVec2, "ceil", vec2_ceil, 0);
+  rb_define_method(cVec2, "round", vec2_round, 0);
   rb_define_method(cVec2, "clamp_length", vec2_clamp_length, 1);
   rb_define_method(cVec2, "to_vec3", vec2_to_vec3, -1);
   rb_define_method(cVec2, "inspect", vec2_inspect, 0);

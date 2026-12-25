@@ -200,7 +200,7 @@ scaled components to handle very large and very small finite values; zero-length
 or non-finite inputs raise `ArgumentError`. `length_squared` can still overflow
 or underflow when the squared result is outside the range of a Float.
 
-Direction operations (`Vec3#project`, `reject`, `angle_between`, and `slerp`)
+Direction operations (`Vec2#project`, `Vec3#project`, `reject`, `angle_between`, and `slerp`)
 reject a zero or non-finite direction with `ArgumentError`. `Vec3#slerp`
 interpolates direction along an arc and length linearly; its endpoint lengths
 and interpolation parameter must be finite. Opposite directions use a

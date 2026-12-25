@@ -256,6 +256,22 @@ class Vec2Test < Test::Unit::TestCase
     assert_equal 0.0, result.z
   end
 
+  def test_component_operations_match_vec3
+    values = [-2.5, -1.2, -0.0, 0.5, 1.5, 2.7]
+    values.product(values).each do |x, y|
+      flat, deep = Larb::Vec2.new(x, y), Larb::Vec3.new(x, y, 0)
+      %i[floor ceil round abs].each { |name| assert_equal deep.public_send(name).to_a.first(2), flat.public_send(name).to_a, "#{name} #{x} #{y}" }
+      %i[min max project reject].each do |name|
+        assert_equal deep.public_send(name, Larb::Vec3.new(0.5, -1, 0)).to_a.first(2), flat.public_send(name, Larb::Vec2.new(0.5, -1)).to_a, "#{name} #{x} #{y}"
+      end
+    end
+    assert_equal Larb::Vec2.new(-1, 2), (Larb::Vec2.new(-3, 40) / 16).floor
+    %i[project reject].each { |name| assert_raise(ArgumentError) { Larb::Vec2.one.public_send(name, Larb::Vec2.zero) } }
+    %i[min max project reject].each { |name| assert_raise(TypeError) { Larb::Vec2.one.public_send(name, 1) } }
+    kind = Class.new(Larb::Vec2)
+    assert_instance_of kind, kind.new(1.5, 2).floor
+  end
+
   def test_to_vec3_with_custom_z
     v = Larb::Vec2.new(1, 2)
     result = v.to_vec3(5)
