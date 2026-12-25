@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 - 2026-12-25
 
 - Add `Quat.between` for the shortest rotation from one direction to another, for example to place a model on a slope.
 - Add `Color.from_hsv` and `Color#to_hsv`.
