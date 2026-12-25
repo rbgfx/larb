@@ -121,6 +121,20 @@ local.distance_to_box(Larb::Vec3[-1, -1, -1], Larb::Vec3[1, 1, 1])
 ground below a character. The shapes and the origin can be any objects with `x`, `y`,
 and `z`, such as the vectors of [Riggle](https://github.com/rbgfx/riggle).
 
+### Labels on 3D objects
+
+`Mat4#project` is the opposite of `Ray.through`. It returns the pixel at which a point
+appears, for example to draw a name above a character:
+
+```ruby
+camera = projection * view
+place = camera.project(Larb::Vec3[0, 1.2, 0], width, height)
+puts "label at #{place.x.round}, #{place.y.round}" if place
+```
+
+The result is `nil` for a point behind the camera, and lies outside of the image for a
+point beside it. Its `z` grows from 0 at the near side of the view to 1 at the far side.
+
 ### Skipping what the camera does not see
 
 `Frustum` is the space that a camera sees. Test the box around each model before you

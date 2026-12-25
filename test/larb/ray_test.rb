@@ -75,4 +75,21 @@ class RayTest < Test::Unit::TestCase
     assert middle.direction.near?(V[0, 0, -1])
     assert corner.direction.near?(V[-2, 1, -1].normalize)
   end
+
+  def test_project_returns_the_pixel_of_a_point
+    camera = Larb::Mat4.perspective(Math::PI / 2, 2, 1, 100) * Larb::Mat4.look_at(V[0, 0, 5], V.zero, V.up)
+
+    assert camera.project(V[0, 0, 4], 400, 200).near?(V[200, 100, 0])
+    assert_in_delta 1, camera.project(V[0, 0, -95], 400, 200).z, 1e-9
+    assert camera.project(V[-10, 5, 0], 400, 200).near?(V[0, 0, 80.0 / 99])
+    assert_equal [true, 450.0], camera.project(V[12.5, 0, 0], 400, 200).then { |pixel| [pixel.x > 400, pixel.x.round(6)] }
+    assert_nil camera.project(V[0, 0, 5], 400, 200)
+    assert_nil camera.project(V[0, 0, 6], 400, 200)
+
+    [[17, 180], [399, 3]].each do |x, y|
+      pixel = camera.project(Larb::Ray.through(x, y, 400, 200, camera).at(7), 400, 200)
+      assert_in_delta x, pixel.x, 1e-6
+      assert_in_delta y, pixel.y, 1e-6
+    end
+  end
 end
