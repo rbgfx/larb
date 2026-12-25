@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.0 - 2026-12-25
 
 - Add `move_toward` to `Vec2` and `Vec3`, and `Quat#rotate_toward`, for enemies, cameras, and other things that follow a target at a steady speed.
 
