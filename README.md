@@ -78,11 +78,13 @@ direction = transform.transform_direction(v3)
 # Quaternions
 quat = Larb::Quat.from_axis_angle(Larb::Vec3.up, Math::PI / 2)
 rotated = quat * Larb::Vec3.new(1, 0, 0)
+slope = Larb::Quat.between(Larb::Vec3.up, Larb::Vec3.new(1, 3, 0)) # stands a model on a slope
 
 # Colors
 red = Larb::Color.red
 custom = Larb::Color.new(0.5, 0.3, 0.8, 1.0)
 hex_color = Larb::Color.from_hex("#ff8800")
+rainbow = Array.new(12) { |index| Larb::Color.from_hsv(index / 12.0, 0.8, 1) } # hue from 0 to 1
 blended = red.to_linear.lerp(hex_color.to_linear, 0.5).to_srgb
 ```
 

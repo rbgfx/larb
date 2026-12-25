@@ -313,4 +313,19 @@ class ColorTest < Test::Unit::TestCase
       assert_true color.near?(color.to_srgb.to_linear, 1e-6)
     end
   end
+
+  def test_hsv
+    expected = { 0 => "#ff0000ff", 1 => "#ffff00ff", 2 => "#00ff00ff", 3 => "#00ffffff", 4 => "#0000ffff", 5 => "#ff00ffff", 6 => "#ff0000ff", -1 => "#ff00ffff" }
+    assert_equal expected.values, expected.keys.map { |step| Larb::Color.from_hsv(step / 6.0, 1, 1).to_hex }
+    assert_equal "#80404040", Larb::Color.from_hsv(0, 0.5, 128 / 255.0, 64 / 255.0).to_hex
+    assert_equal [0.0, 0.0, 0.5], Larb::Color.new(0.5, 0.5, 0.5).to_hsv
+
+    random = Random.new(2)
+    200.times do
+      color = Larb::Color.new(random.rand, random.rand, random.rand)
+      hsv = color.to_hsv
+      assert_true Larb::Color.from_hsv(*hsv).near?(color, 1e-9)
+      assert_true hsv.all? { |part| part.between?(0, 1) }
+    end
+  end
 end

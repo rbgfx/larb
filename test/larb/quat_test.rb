@@ -286,6 +286,24 @@ class QuatTest < Test::Unit::TestCase
     assert_equal 0.0, angle
   end
 
+  def test_between_turns_one_direction_into_the_other_the_shortest_way
+    random = Random.new(1)
+    200.times do
+      from, to = Array.new(2) { Larb::Vec3.new(*Array.new(3) { random.rand(-3.0..3.0) }) }
+      rotation = Larb::Quat.between(from, to)
+      assert_components to.normalize.to_a, rotation * from.normalize
+      assert_in_delta from.angle_between(to), rotation.to_axis_angle.last, 1e-6
+    end
+    up = Larb::Vec3.up
+    assert_components [0, 0, 0, 1], Larb::Quat.between(up, up * 5)
+    [up, Larb::Vec3.right, Larb::Vec3.new(1, 2, -3), Larb::Vec3.new(1, 1e-13, 0)].each do |direction|
+      assert_components (direction * -1).normalize.to_a, Larb::Quat.between(direction, direction * -1) * direction.normalize
+    end
+    almost = Larb::Vec3.new(-1, 1e-9, 0)
+    assert_true (Larb::Quat.between(Larb::Vec3.right, almost) * Larb::Vec3.right).near?(almost, 1e-8)
+    assert_raise(ArgumentError) { Larb::Quat.between(up, Larb::Vec3.zero) }
+  end
+
   private
 
   def assert_components(expected, actual)
