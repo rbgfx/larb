@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.5.0 - 2026-12-26
 
 - Add `Path`, a smooth curve through points that cameras and other things follow at a steady speed.
 
