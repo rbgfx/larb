@@ -20,6 +20,7 @@ Larb provides vector, matrix, quaternion, and color types for graphics and mathe
 - Vec2/3/4 vectors, matrix types, and affine transforms.
 - Quaternions and dual quaternions for rotation and skinning math.
 - Rays that find planes, spheres, boxes, and triangles.
+- Smooth paths through points, for cameras and moving things.
 - Color construction, interpolation, and hexadecimal conversion.
 
 ## Installation
@@ -136,6 +137,21 @@ facing = Larb::Quat.identity
 enemy = enemy.move_toward(player, 3.0 * seconds) # 3 units per second
 facing = facing.rotate_toward(Larb::Quat.between(Larb::Vec3.forward, player - enemy), Math::PI * seconds)
 ```
+
+### Moving along a path
+
+`Path` is a smooth curve through `Vec2` or `Vec3` points. `at` takes the distance from the first
+point, so that the speed stays the same between near and distant points. `direction_at` is the
+way ahead:
+
+```ruby
+path = Larb::Path.new([Larb::Vec3[0, 1, 8], Larb::Vec3[6, 2, 2], Larb::Vec3[0, 4, -6]])
+eye = path.at(2.0 * 1.5) # 2 units per second, after 1.5 seconds
+view = Larb::Mat4.look_at(eye, eye + path.direction_at(2.0 * 1.5), Larb::Vec3.up)
+finished = 2.0 * 1.5 >= path.length
+```
+
+`closed: true` leads the path back to its first point, and larger distances go around again.
 
 ### Labels on 3D objects
 
