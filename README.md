@@ -64,6 +64,9 @@ dot = v3.dot(Larb::Vec3.new(1, 0, 0))
 cross = v3.cross(Larb::Vec3.up)
 normalized = v3.normalize
 
+# Pattern matching
+Larb::Vec3[1, 2, 3] => { x:, z: }
+
 # Matrices
 identity = Larb::Mat4.identity
 translation = Larb::Mat4.translation(10, 20, 30)

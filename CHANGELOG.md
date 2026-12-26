@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Take vectors, colors, and quaternions apart with pattern matching, as in `position => { x:, z: }`.
+
 ## 1.5.0 - 2026-12-26
 
 - Add `Path`, a smooth curve through points that cameras and other things follow at a steady speed.
