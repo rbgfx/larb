@@ -141,6 +141,12 @@ enemy = enemy.move_toward(player, 3.0 * seconds) # 3 units per second
 facing = facing.rotate_toward(Larb::Quat.between(Larb::Vec3.forward, player - enemy), Math::PI * seconds)
 ```
 
+`clamp` keeps a `Vec2` or `Vec3` inside of an area. The limits are vectors, or numbers for all parts:
+
+```ruby
+enemy = enemy.clamp(Larb::Vec3.new(-10, 0, -10), Larb::Vec3.new(10, 0, 10))
+```
+
 ### Moving along a path
 
 `Path` is a smooth curve through `Vec2` or `Vec3` points. `at` takes the distance from the first

@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Take vectors, colors, and quaternions apart with pattern matching, as in `position => { x:, z: }`.
+- Keep a `Vec2` or `Vec3` inside of an area with `clamp`.
 
 ## 1.5.0 - 2026-12-26
 
