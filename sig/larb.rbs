@@ -1,0 +1,482 @@
+module Larb
+  VERSION: String
+
+  # A point of any gem, such as Larb::Vec3 and Riggle::Vec3.
+  interface _Vector
+    def x: () -> Numeric
+    def y: () -> Numeric
+    def z: () -> Numeric
+  end
+
+  # The left side of `2 * vector`.
+  class Scalar
+    def *: (Vec2 other) -> Vec2
+         | (Vec3 other) -> Vec3
+         | (Vec4 other) -> Vec4
+         | (Quat other) -> Quat
+         | (Quat2 other) -> Quat2
+         | (Color other) -> Color
+         | (Mat2 other) -> Mat2
+         | (Mat2d other) -> Mat2d
+         | (Mat3 other) -> Mat3
+         | (Mat4 other) -> Mat4
+  end
+
+  class Vec2
+    def x: () -> Float
+    def x=: (Numeric value) -> Numeric
+    def y: () -> Float
+    def y=: (Numeric value) -> Numeric
+    def initialize: (?Numeric x, ?Numeric y) -> void
+    def self.[]: (Numeric x, Numeric y) -> Vec2
+    def self.zero: () -> Vec2
+    def self.one: () -> Vec2
+    def +: (Vec2 other) -> Vec2
+    def -: (Vec2 other) -> Vec2
+    def *: (Numeric scale) -> Vec2
+    def /: (Numeric divisor) -> Vec2
+    def -@: () -> Vec2
+    def dot: (Vec2 other) -> Float
+    def cross: (Vec2 other) -> Float
+    def length: () -> Float
+    def length_squared: () -> Float
+    def normalize: () -> Vec2
+    def normalize!: () -> self
+    def distance: (Vec2 other) -> Float
+    def distance_squared: (Vec2 other) -> Float
+    def lerp: (Vec2 other, Numeric amount) -> Vec2
+    def move_toward: (Vec2 target, Numeric max_distance) -> Vec2
+    def reflect: (Vec2 normal) -> Vec2
+    def project: (Vec2 onto) -> Vec2
+    def reject: (Vec2 from) -> Vec2
+    def min: (Vec2 other) -> Vec2
+    def max: (Vec2 other) -> Vec2
+    def clamp: (Numeric | Vec2 low, Numeric | Vec2 high) -> Vec2
+    def clamp_length: (Numeric max_length) -> Vec2
+    def abs: () -> Vec2
+    def floor: () -> Vec2
+    def ceil: () -> Vec2
+    def round: () -> Vec2
+    def angle: () -> Float
+    def angle_to: (Vec2 other) -> Float
+    def rotate: (Numeric radians) -> Vec2
+    def perpendicular: () -> Vec2
+    def to_vec3: (?Numeric z) -> Vec3
+    def []: (Integer index) -> Float?
+    def []=: (Integer index, Numeric value) -> Numeric
+    def near?: (Vec2 other, ?Numeric? epsilon) -> bool
+    def to_a: () -> [Float, Float]
+    def deconstruct: () -> [Float, Float]
+    def deconstruct_keys: (Array[Symbol]? names) -> Hash[Symbol, Float]
+    def coerce: (Numeric other) -> [Scalar, self]
+  end
+
+  class Vec3
+    def x: () -> Float
+    def x=: (Numeric value) -> Numeric
+    def y: () -> Float
+    def y=: (Numeric value) -> Numeric
+    def z: () -> Float
+    def z=: (Numeric value) -> Numeric
+    def initialize: (?Numeric x, ?Numeric y, ?Numeric z) -> void
+    def self.[]: (Numeric x, Numeric y, Numeric z) -> Vec3
+    def self.zero: () -> Vec3
+    def self.one: () -> Vec3
+    def self.up: () -> Vec3
+    def self.down: () -> Vec3
+    def self.forward: () -> Vec3
+    def self.back: () -> Vec3
+    def self.right: () -> Vec3
+    def self.left: () -> Vec3
+    def +: (Vec3 other) -> Vec3
+    def -: (Vec3 other) -> Vec3
+    def *: (Numeric scale) -> Vec3
+         | (Vec3 other) -> Vec3
+    def /: (Numeric divisor) -> Vec3
+    def -@: () -> Vec3
+    def dot: (Vec3 other) -> Float
+    def cross: (Vec3 other) -> Vec3
+    def length: () -> Float
+    def length_squared: () -> Float
+    def normalize: () -> Vec3
+    def normalize!: () -> self
+    def distance: (Vec3 other) -> Float
+    def distance_squared: (Vec3 other) -> Float
+    def lerp: (Vec3 other, Numeric amount) -> Vec3
+    def move_toward: (Vec3 target, Numeric max_distance) -> Vec3
+    def reflect: (Vec3 normal) -> Vec3
+    def project: (Vec3 onto) -> Vec3
+    def reject: (Vec3 from) -> Vec3
+    def min: (Vec3 other) -> Vec3
+    def max: (Vec3 other) -> Vec3
+    def clamp: (Numeric | Vec3 low, Numeric | Vec3 high) -> Vec3
+    def clamp_length: (Numeric max_length) -> Vec3
+    def abs: () -> Vec3
+    def floor: () -> Vec3
+    def ceil: () -> Vec3
+    def round: () -> Vec3
+    def slerp: (Vec3 other, Numeric amount) -> Vec3
+    def angle_between: (Vec3 other) -> Float
+    def xy: () -> Vec2
+    def xz: () -> Vec2
+    def yz: () -> Vec2
+    def to_vec4: (?Numeric w) -> Vec4
+    def []: (Integer index) -> Float?
+    def near?: (Vec3 other, ?Numeric? epsilon) -> bool
+    def to_a: () -> [Float, Float, Float]
+    def deconstruct: () -> [Float, Float, Float]
+    def deconstruct_keys: (Array[Symbol]? names) -> Hash[Symbol, Float]
+    def coerce: (Numeric other) -> [Scalar, self]
+  end
+
+  class Vec4
+    def x: () -> Float
+    def x=: (Numeric value) -> Numeric
+    def y: () -> Float
+    def y=: (Numeric value) -> Numeric
+    def z: () -> Float
+    def z=: (Numeric value) -> Numeric
+    def w: () -> Float
+    def w=: (Numeric value) -> Numeric
+    def initialize: (?Numeric x, ?Numeric y, ?Numeric z, ?Numeric w) -> void
+    def self.[]: (Numeric x, Numeric y, Numeric z, ?Numeric w) -> Vec4
+    def self.zero: () -> Vec4
+    def self.one: () -> Vec4
+    def +: (Vec4 other) -> Vec4
+    def -: (Vec4 other) -> Vec4
+    def *: (Numeric scale) -> Vec4
+    def /: (Numeric divisor) -> Vec4
+    def -@: () -> Vec4
+    def dot: (Vec4 other) -> Float
+    def length: () -> Float
+    def length_squared: () -> Float
+    def normalize: () -> Vec4
+    def normalize!: () -> self
+    def lerp: (Vec4 other, Numeric amount) -> Vec4
+    def perspective_divide: () -> Vec3
+    def xyz: () -> Vec3
+    def xy: () -> Vec2
+    def rgb: () -> Vec3
+    def []: (Integer index) -> Float?
+    def near?: (Vec4 other, ?Numeric? epsilon) -> bool
+    def to_a: () -> [Float, Float, Float, Float]
+    def deconstruct: () -> [Float, Float, Float, Float]
+    def deconstruct_keys: (Array[Symbol]? names) -> Hash[Symbol, Float]
+    def coerce: (Numeric other) -> [Scalar, self]
+  end
+
+  class Quat
+    def x: () -> Float
+    def x=: (Numeric value) -> Numeric
+    def y: () -> Float
+    def y=: (Numeric value) -> Numeric
+    def z: () -> Float
+    def z=: (Numeric value) -> Numeric
+    def w: () -> Float
+    def w=: (Numeric value) -> Numeric
+    def initialize: (?Numeric x, ?Numeric y, ?Numeric z, ?Numeric w) -> void
+    def self.[]: (Numeric x, Numeric y, Numeric z, Numeric w) -> Quat
+    def self.identity: () -> Quat
+    def self.from_axis_angle: (Vec3 axis, Numeric radians) -> Quat
+    def self.from_euler: (Numeric x, Numeric y, Numeric z) -> Quat
+    def self.look_rotation: (Vec3 forward, ?Vec3 up) -> Quat
+    # The shortest rotation that turns one direction into the other.
+    def self.between: (Vec3 from, Vec3 to) -> Quat
+    def +: (Quat other) -> Quat
+    def -: (Quat other) -> Quat
+    def *: (Quat other) -> Quat
+         | (Vec3 vector) -> Vec3
+         | (Numeric scale) -> Quat
+    def -@: () -> Quat
+    def dot: (Quat other) -> Float
+    def length: () -> Float
+    def length_squared: () -> Float
+    def normalize: () -> Quat
+    def normalize!: () -> self
+    def conjugate: () -> Quat
+    def inverse: () -> Quat
+    def lerp: (Quat other, Numeric amount) -> Quat
+    def slerp: (Quat other, Numeric amount) -> Quat
+    def rotate_toward: (Quat target, Numeric max_angle) -> Quat
+    def to_axis_angle: () -> [Vec3, Float]
+    def to_euler: () -> Vec3
+    def to_mat4: () -> Mat4
+    def []: (Integer index) -> Float?
+    def near?: (Quat other, ?Numeric? epsilon) -> bool
+    def to_a: () -> [Float, Float, Float, Float]
+    def deconstruct: () -> [Float, Float, Float, Float]
+    def deconstruct_keys: (Array[Symbol]? names) -> Hash[Symbol, Float]
+    def coerce: (Numeric other) -> [Scalar, self]
+  end
+
+  class Quat2
+    def initialize: (?Array[Numeric]? data) -> void
+    def self.identity: () -> Quat2
+    def self.from_rotation_translation: (Quat rotation, Vec3 translation) -> Quat2
+    def self.from_translation: (Vec3 translation) -> Quat2
+    def self.from_rotation: (Quat rotation) -> Quat2
+    def self.from_mat4: (Mat4 matrix) -> Quat2
+    def +: (Quat2 other) -> Quat2
+    def -: (Quat2 other) -> Quat2
+    def *: (Quat2 other) -> Quat2
+         | (Vec3 point) -> Vec3
+         | (Numeric scale) -> Quat2
+    def dot: (Quat2 other) -> Float
+    def length: () -> Float
+    def length_squared: () -> Float
+    def normalize: () -> Quat2
+    def normalize!: () -> self
+    def conjugate: () -> Quat2
+    def inverse: () -> Quat2
+    def lerp: (Quat2 other, Numeric amount) -> Quat2
+    def real: () -> Quat
+    def dual: () -> Quat
+    def rotation: () -> Quat
+    def translation: () -> Vec3
+    def transform_point: (Vec3 point) -> Vec3
+    def to_mat4: () -> Mat4
+    def data: () -> Array[Float]
+    def []: (Integer index) -> Float?
+    def []=: (Integer index, Numeric value) -> Numeric
+    def near?: (Quat2 other, ?Numeric? epsilon) -> bool
+    def to_a: () -> Array[Float]
+    def coerce: (Numeric other) -> [Scalar, self]
+  end
+
+  class Color
+    def r: () -> Float
+    def r=: (Numeric value) -> Numeric
+    def g: () -> Float
+    def g=: (Numeric value) -> Numeric
+    def b: () -> Float
+    def b=: (Numeric value) -> Numeric
+    def a: () -> Float
+    def a=: (Numeric value) -> Numeric
+    def initialize: (?Numeric r, ?Numeric g, ?Numeric b, ?Numeric a) -> void
+    def self.[]: (Numeric r, Numeric g, Numeric b, ?Numeric a) -> Color
+    def self.rgb: (Numeric r, Numeric g, Numeric b) -> Color
+    def self.rgba: (Numeric r, Numeric g, Numeric b, Numeric a) -> Color
+    def self.from_bytes: (Integer r, Integer g, Integer b, ?Integer a) -> Color
+    def self.from_hex: (String hex) -> Color
+    # The hue is from 0 to 1.
+    def self.from_hsv: (Numeric hue, Numeric saturation, Numeric value, ?Numeric alpha) -> Color
+    def self.from_vec3: (Vec3 vector, ?Numeric alpha) -> Color
+    def self.from_vec4: (Vec4 vector) -> Color
+    def self.black: () -> Color
+    def self.white: () -> Color
+    def self.red: () -> Color
+    def self.green: () -> Color
+    def self.blue: () -> Color
+    def self.yellow: () -> Color
+    def self.cyan: () -> Color
+    def self.magenta: () -> Color
+    def self.transparent: () -> Color
+    def +: (Color other) -> Color
+    def -: (Color other) -> Color
+    def *: (Numeric scale) -> Color
+         | (Color other) -> Color
+    def lerp: (Color other, Numeric amount) -> Color
+    def clamp: () -> Color
+    def to_linear: () -> Color
+    def to_srgb: () -> Color
+    def to_bytes: () -> [Integer, Integer, Integer, Integer]
+    def to_hex: () -> String
+    def to_hsv: () -> [Float, Float, Float]
+    def to_vec3: () -> Vec3
+    def to_vec4: () -> Vec4
+    def []: (Integer index) -> Float?
+    def near?: (Color other, ?Numeric? epsilon) -> bool
+    def to_a: () -> [Float, Float, Float, Float]
+    def deconstruct: () -> [Float, Float, Float, Float]
+    def deconstruct_keys: (Array[Symbol]? names) -> Hash[Symbol, Float]
+    def coerce: (Numeric other) -> [Scalar, self]
+  end
+
+  class Mat2
+    def initialize: (?Array[Numeric]? data) -> void
+    def self.identity: () -> Mat2
+    def self.zero: () -> Mat2
+    def self.rotation: (Numeric radians) -> Mat2
+    def self.scaling: (Numeric x, Numeric y) -> Mat2
+    def self.from_vec2: (Vec2 first, Vec2 second) -> Mat2
+    def +: (Mat2 other) -> Mat2
+    def -: (Mat2 other) -> Mat2
+    def *: (Mat2 other) -> Mat2
+         | (Vec2 vector) -> Vec2
+         | (Numeric scale) -> Mat2
+    def determinant: () -> Float
+    # Raises an error for a matrix without an inverse.
+    def inverse: () -> Mat2
+    def transpose: () -> Mat2
+    def adjoint: () -> Mat2
+    def frobenius_norm: () -> Float
+    def data: () -> Array[Float]
+    def []: (Integer index) -> Float?
+    def []=: (Integer index, Numeric value) -> Numeric
+    def near?: (Mat2 other, ?Numeric? epsilon) -> bool
+    def to_a: () -> Array[Float]
+    def coerce: (Numeric other) -> [Scalar, self]
+  end
+
+  class Mat2d
+    def initialize: (?Array[Numeric]? data) -> void
+    def self.identity: () -> Mat2d
+    def self.zero: () -> Mat2d
+    def self.translation: (Numeric x, Numeric y) -> Mat2d
+    def self.rotation: (Numeric radians) -> Mat2d
+    def self.scaling: (Numeric x, Numeric y) -> Mat2d
+    def self.from_rotation_translation_scale: (Numeric rotation, Vec2 translation, Vec2 scale) -> Mat2d
+    def +: (Mat2d other) -> Mat2d
+    def -: (Mat2d other) -> Mat2d
+    def *: (Mat2d other) -> Mat2d
+         | (Vec2 vector) -> Vec2
+         | (Numeric scale) -> Mat2d
+    def determinant: () -> Float
+    # Raises an error for a matrix without an inverse.
+    def inverse: () -> Mat2d
+    def translate: (Numeric x, Numeric y) -> Mat2d
+    def rotate: (Numeric radians) -> Mat2d
+    def scale: (Numeric x, Numeric y) -> Mat2d
+    def extract_translation: () -> Vec2
+    def extract_rotation: () -> Float
+    def extract_scale: () -> Vec2
+    def frobenius_norm: () -> Float
+    def to_mat3: () -> Mat3
+    def data: () -> Array[Float]
+    def []: (Integer index) -> Float?
+    def []=: (Integer index, Numeric value) -> Numeric
+    def near?: (Mat2d other, ?Numeric? epsilon) -> bool
+    def to_a: () -> Array[Float]
+    def coerce: (Numeric other) -> [Scalar, self]
+  end
+
+  class Mat3
+    def initialize: (?Array[Numeric]? data) -> void
+    def self.identity: () -> Mat3
+    def self.zero: () -> Mat3
+    def self.translation: (Numeric x, Numeric y) -> Mat3
+    def self.rotation: (Numeric radians) -> Mat3
+    def self.scaling: (Numeric x, Numeric y) -> Mat3
+    def self.projection: (Numeric width, Numeric height) -> Mat3
+    def self.from_mat4: (Mat4 matrix) -> Mat3
+    def self.from_mat2d: (Mat2d matrix) -> Mat3
+    def self.from_quaternion: (Quat rotation) -> Mat3
+    # Turns the normals of a model that the matrix moves.
+    def self.normal_from_mat4: (Mat4 matrix) -> Mat3
+    def +: (Mat3 other) -> Mat3
+    def -: (Mat3 other) -> Mat3
+    def *: (Mat3 other) -> Mat3
+         | (Vec3 vector) -> Vec3
+         | (Numeric scale) -> Mat3
+    def determinant: () -> Float
+    # Raises an error for a matrix without an inverse.
+    def inverse: () -> Mat3
+    def translate: (Numeric x, Numeric y) -> Mat3
+    def rotate: (Numeric radians) -> Mat3
+    def scale: (Numeric x, Numeric y) -> Mat3
+    def transpose: () -> Mat3
+    def adjoint: () -> Mat3
+    def frobenius_norm: () -> Float
+    def data: () -> Array[Float]
+    def []: (Integer index) -> Float?
+    def []=: (Integer index, Numeric value) -> Numeric
+    def near?: (Mat3 other, ?Numeric? epsilon) -> bool
+    def to_a: () -> Array[Float]
+    def coerce: (Numeric other) -> [Scalar, self]
+  end
+
+  class Mat4
+    def initialize: (?Array[Numeric]? data) -> void
+    def self.identity: () -> Mat4
+    def self.zero: () -> Mat4
+    def self.translation: (Numeric x, Numeric y, Numeric z) -> Mat4
+    def self.scaling: (Numeric x, Numeric y, Numeric z) -> Mat4
+    def self.rotation_x: (Numeric radians) -> Mat4
+    def self.rotation_y: (Numeric radians) -> Mat4
+    def self.rotation_z: (Numeric radians) -> Mat4
+    def self.rotation: (Vec3 axis, Numeric radians) -> Mat4
+    def self.from_quaternion: (Quat rotation) -> Mat4
+    def self.trs: (Vec3 translation, Quat rotation, Vec3 scale) -> Mat4
+    def self.look_at: (Vec3 eye, Vec3 target, Vec3 up) -> Mat4
+    def self.perspective: (Numeric fov_y, Numeric aspect, Numeric near, Numeric far) -> Mat4
+    def self.orthographic: (Numeric left, Numeric right, Numeric bottom, Numeric top, Numeric near, Numeric far) -> Mat4
+    def self.frustum: (Numeric left, Numeric right, Numeric bottom, Numeric top, Numeric near, Numeric far) -> Mat4
+    def +: (Mat4 other) -> Mat4
+    def -: (Mat4 other) -> Mat4
+    def *: (Mat4 other) -> Mat4
+         | (Vec3 | Vec4 vector) -> Vec4
+         | (Numeric scale) -> Mat4
+    def determinant: () -> Float
+    # Raises an error for a matrix without an inverse.
+    def inverse: () -> Mat4
+    def transpose: () -> Mat4
+    def transform_point: (Vec3 point) -> Vec3
+    def transform_points: (Array[Vec3] points) -> Array[Vec3]
+    def transform_direction: (Vec3 direction) -> Vec3
+    # The place of a point in an image, or nil behind the eye.
+    def project: (Vec3 point, Numeric width, Numeric height) -> Vec3?
+    def extract_translation: () -> Vec3
+    def extract_rotation: () -> Quat
+    def extract_scale: () -> Vec3
+    def data: () -> Array[Float]
+    def []: (Integer index) -> Float?
+    def []=: (Integer index, Numeric value) -> Numeric
+    def near?: (Mat4 other, ?Numeric? epsilon) -> bool
+    def to_a: () -> Array[Float]
+    def coerce: (Numeric other) -> [Scalar, self]
+  end
+
+  class Path[T]
+    attr_reader length: Float
+    def initialize: (Array[T] points, ?closed: boolish) -> void
+    def at: (Numeric distance) -> T
+    def direction_at: (Numeric distance) -> T
+  end
+
+  class Ray
+    attr_reader origin: Vec3
+    attr_reader direction: Vec3
+    def self.through: (Numeric x, Numeric y, Numeric width, Numeric height, Mat4 camera) -> Ray
+    def initialize: (_Vector origin, _Vector direction) -> void
+    def at: (Numeric distance) -> Vec3
+    # Each returns nil when the ray misses.
+    def distance_to_plane: (_Vector point, _Vector normal) -> Float?
+    def distance_to_sphere: (_Vector center, Numeric radius) -> Float?
+    def distance_to_box: (_Vector min, _Vector max) -> Float?
+    def distance_to_triangle: (_Vector a, _Vector b, _Vector c) -> Float?
+  end
+
+  class Frustum
+    def initialize: (Mat4 camera) -> void
+    def intersects_sphere?: (_Vector center, Numeric radius) -> bool
+    def intersects_box?: (_Vector min, _Vector max) -> bool
+  end
+end
+
+class Integer
+  def *: (Larb::Vec2 other) -> Larb::Vec2
+       | (Larb::Vec3 other) -> Larb::Vec3
+       | (Larb::Vec4 other) -> Larb::Vec4
+       | (Larb::Quat other) -> Larb::Quat
+       | (Larb::Quat2 other) -> Larb::Quat2
+       | (Larb::Color other) -> Larb::Color
+       | (Larb::Mat2 other) -> Larb::Mat2
+       | (Larb::Mat2d other) -> Larb::Mat2d
+       | (Larb::Mat3 other) -> Larb::Mat3
+       | (Larb::Mat4 other) -> Larb::Mat4
+       | ...
+end
+
+class Float
+  def *: (Larb::Vec2 other) -> Larb::Vec2
+       | (Larb::Vec3 other) -> Larb::Vec3
+       | (Larb::Vec4 other) -> Larb::Vec4
+       | (Larb::Quat other) -> Larb::Quat
+       | (Larb::Quat2 other) -> Larb::Quat2
+       | (Larb::Color other) -> Larb::Color
+       | (Larb::Mat2 other) -> Larb::Mat2
+       | (Larb::Mat2d other) -> Larb::Mat2d
+       | (Larb::Mat3 other) -> Larb::Mat3
+       | (Larb::Mat4 other) -> Larb::Mat4
+       | ...
+end

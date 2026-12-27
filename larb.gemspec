@@ -18,7 +18,7 @@ Gem::Specification.new do |spec|
   spec.metadata["changelog_uri"] = "#{spec.homepage}/blob/main/CHANGELOG.md"
 
   spec.extensions = ["ext/larb/extconf.rb"]
-  spec.files = Dir["lib/**/*.rb"] +
+  spec.files = Dir["{lib,sig}/**/*.{rb,rbs}"] +
                Dir["ext/**/*.{c,h,rb}"] +
                Dir["test/**/*.rb"] +
                %w[README.md LICENSE CHANGELOG.md]

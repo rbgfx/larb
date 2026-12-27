@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add RBS signatures, also for `2 * vector`.
+
 ## 1.6.0 - 2026-12-26
 
 - Take vectors, colors, and quaternions apart with pattern matching, as in `position => { x:, z: }`.
