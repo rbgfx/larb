@@ -176,24 +176,24 @@ static VALUE mat4_class_rotation(VALUE klass, VALUE axis, VALUE radians) {
 
 static VALUE mat4_class_look_at(VALUE klass, VALUE eye, VALUE target,
                                 VALUE up) {
-  double ex = NUM2DBL(rb_funcall(eye, rb_intern("x"), 0));
-  double ey = NUM2DBL(rb_funcall(eye, rb_intern("y"), 0));
-  double ez = NUM2DBL(rb_funcall(eye, rb_intern("z"), 0));
-  double tx = NUM2DBL(rb_funcall(target, rb_intern("x"), 0));
-  double ty = NUM2DBL(rb_funcall(target, rb_intern("y"), 0));
-  double tz = NUM2DBL(rb_funcall(target, rb_intern("z"), 0));
-  double ux = NUM2DBL(rb_funcall(up, rb_intern("x"), 0));
-  double uy = NUM2DBL(rb_funcall(up, rb_intern("y"), 0));
-  double uz = NUM2DBL(rb_funcall(up, rb_intern("z"), 0));
+  Vec3Data from = vec3_read(eye), to = vec3_read(target), above = vec3_read(up);
+  double ex = from.x, ey = from.y, ez = from.z;
+  double ux = above.x, uy = above.y, uz = above.z;
 
-  double fx = tx - ex;
-  double fy = ty - ey;
-  double fz = tz - ez;
+  double fx = to.x - ex;
+  double fy = to.y - ey;
+  double fz = to.z - ez;
+  if (fx == 0.0 && fy == 0.0 && fz == 0.0) {
+    rb_raise(rb_eArgError, "eye and target must differ");
+  }
   normalize3(&fx, &fy, &fz);
 
   normalize3(&ux, &uy, &uz);
   double rx, ry, rz;
   cross3(fx, fy, fz, ux, uy, uz, &rx, &ry, &rz);
+  if (rx == 0.0 && ry == 0.0 && rz == 0.0) {
+    rb_raise(rb_eArgError, "up must not be parallel to the view direction");
+  }
   normalize3(&rx, &ry, &rz);
 
   double ux2, uy2, uz2;
@@ -203,6 +203,16 @@ static VALUE mat4_class_look_at(VALUE klass, VALUE eye, VALUE target,
                       -fz, 0.0, -(rx * ex + ry * ey + rz * ez),
                       -(ux2 * ex + uy2 * ey + uz2 * ez),
                       (fx * ex + fy * ey + fz * ez), 1.0);
+}
+
+/* An empty range would fill the matrix with infinities. */
+static double inverse_span(double from, double to, const char *names) {
+  double span = to - from;
+  if (!isfinite(span) || span == 0.0) {
+    rb_raise(rb_eArgError, "%s must be finite and different, got %g and %g",
+             names, from, to);
+  }
+  return 1.0 / span;
 }
 
 static VALUE mat4_class_perspective(VALUE klass, VALUE fov_y, VALUE aspect,
@@ -237,9 +247,9 @@ static VALUE mat4_class_perspective(VALUE klass, VALUE fov_y, VALUE aspect,
 static VALUE mat4_class_orthographic(VALUE klass, VALUE left, VALUE right,
                                      VALUE bottom, VALUE top, VALUE near,
                                      VALUE far) {
-  double rl = 1.0 / (NUM2DBL(right) - NUM2DBL(left));
-  double tb = 1.0 / (NUM2DBL(top) - NUM2DBL(bottom));
-  double fn = 1.0 / (NUM2DBL(far) - NUM2DBL(near));
+  double rl = inverse_span(NUM2DBL(left), NUM2DBL(right), "left and right");
+  double tb = inverse_span(NUM2DBL(bottom), NUM2DBL(top), "bottom and top");
+  double fn = inverse_span(NUM2DBL(near), NUM2DBL(far), "near and far");
   double r = NUM2DBL(right);
   double l = NUM2DBL(left);
   double t = NUM2DBL(top);
@@ -255,9 +265,9 @@ static VALUE mat4_class_orthographic(VALUE klass, VALUE left, VALUE right,
 static VALUE mat4_class_frustum(VALUE klass, VALUE left, VALUE right,
                                 VALUE bottom, VALUE top, VALUE near,
                                 VALUE far) {
-  double rl = 1.0 / (NUM2DBL(right) - NUM2DBL(left));
-  double tb = 1.0 / (NUM2DBL(top) - NUM2DBL(bottom));
-  double nf = 1.0 / (NUM2DBL(near) - NUM2DBL(far));
+  double rl = inverse_span(NUM2DBL(left), NUM2DBL(right), "left and right");
+  double tb = inverse_span(NUM2DBL(bottom), NUM2DBL(top), "bottom and top");
+  double nf = -inverse_span(NUM2DBL(near), NUM2DBL(far), "near and far");
   double r = NUM2DBL(right);
   double l = NUM2DBL(left);
   double t = NUM2DBL(top);

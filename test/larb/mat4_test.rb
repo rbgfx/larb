@@ -105,6 +105,29 @@ class Mat4Test < Test::Unit::TestCase
     assert_equal(-1.0, Larb::Mat4.perspective(1, 1, 100, 0.1)[11])
   end
 
+  def test_projections_explain_empty_ranges
+    projections = [:orthographic, :frustum]
+    projections.each do |name|
+      { "left and right" => [1, 1, 0, 1, 1, 2], "bottom and top" => [0, 1, 1, 1, 1, 2], "near and far" => [0, 1, 0, 1, 1, 1] }.each do |names, range|
+        error = assert_raise(ArgumentError) { Larb::Mat4.public_send(name, *range) }
+        assert_equal "#{names} must be finite and different, got 1 and 1", error.message
+      end
+    end
+    assert_equal(-1.0, Larb::Mat4.orthographic(0, 800, 600, 0, 0, 2)[14])
+  end
+
+  def test_look_at_explains_wrong_arguments
+    origin, up = Larb::Vec3.zero, Larb::Vec3.up
+    {
+      [[0, 0, 5], origin, up] => "expected a Larb::Vec3, got [0, 0, 5]",
+      [up, up, up] => "eye and target must differ",
+      [up, origin, up] => "up must not be parallel to the view direction"
+    }.each do |arguments, message|
+      assert_equal message, assert_raise(ArgumentError, TypeError) { Larb::Mat4.look_at(*arguments) }.message
+    end
+    assert_raise(TypeError) { Larb::Mat4.identity.transform_point([1, 2, 3]) }
+  end
+
   def test_rotation_explains_an_axis_that_is_no_vector
     [-> { Larb::Mat4.rotation([0, 1, 0], 1) }, -> { Larb::Quat.from_axis_angle([0, 1, 0], 1) }].each do |rotation|
       assert_equal "axis must be a Larb::Vec3, got [0, 1, 0]", assert_raise(TypeError, &rotation).message
@@ -370,7 +393,7 @@ class Mat4Test < Test::Unit::TestCase
     assert_instance_of Larb::Vec3, matrix.transform_direction(Larb::Vec3.right)
     assert_true matrix.transform_direction(Larb::Vec3.right).near?(Larb::Vec3.new(0, 0, -2))
     [:transform_point, :transform_direction].each do |method|
-      assert_raise(NoMethodError) { matrix.public_send(method, nil) }
+      assert_raise(TypeError) { matrix.public_send(method, nil) }
     end
   end
 
@@ -381,7 +404,7 @@ class Mat4Test < Test::Unit::TestCase
     assert_equal points.map { |point| matrix.transform_point(point) }, matrix.transform_points(points)
     assert_equal [], matrix.transform_points([])
     assert_raise(TypeError) { matrix.transform_points(points.first) }
-    assert_raise(NoMethodError) { matrix.transform_points([nil]) }
+    assert_raise(TypeError) { matrix.transform_points([nil]) }
     assert_raise(ArgumentError) { matrix.transform_points([Larb::Vec3[0, 0, 3]]) }
   end
 

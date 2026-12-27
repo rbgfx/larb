@@ -33,6 +33,10 @@ VALUE vec3_build(VALUE klass, double x, double y, double z) {
 
 Vec3Data vec3_read(VALUE value) {
   if (rb_typeddata_is_kind_of(value, &vec3_type)) return *vec3_get(value);
+  if (!rb_respond_to(value, rb_intern("z"))) {
+    rb_raise(rb_eTypeError, "expected a Larb::Vec3, got %"PRIsVALUE,
+             rb_inspect(value));
+  }
   return (Vec3Data){
       NUM2DBL(rb_funcall(value, rb_intern("x"), 0)),
       NUM2DBL(rb_funcall(value, rb_intern("y"), 0)),

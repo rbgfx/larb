@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Explain a field of view in degrees, and distances that are 0 or equal, in `Mat4.perspective`. The matrix turned the picture upside down, or had no depth.
+- Explain empty ranges in `Mat4.orthographic` and `Mat4.frustum`, which filled the matrix with infinities.
+- Explain equal points and a parallel `up` in `Mat4.look_at`, and arrays in place of a `Vec3`. Values without coordinates raise a `TypeError` as in `Vec3#dot`, no longer a `NoMethodError`.
 - Name the wrong axis in the errors of `Mat4.rotation` and `Quat.from_axis_angle`.
 - Read short colors such as `#f80` and `#f808` with `Color.from_hex`, and show the wrong value in its errors.
 - Describe which axis `Quat.look_rotation` turns to the direction.
