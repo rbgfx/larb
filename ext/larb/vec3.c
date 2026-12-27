@@ -483,6 +483,15 @@ static VALUE vec3_initialize_copy(VALUE self, VALUE other) {
   return self;
 }
 
+VALUE vec3_axis(VALUE axis) {
+  ID normalize = rb_intern("normalize");
+  if (!rb_respond_to(axis, normalize)) {
+    rb_raise(rb_eTypeError, "axis must be a Larb::Vec3, got %"PRIsVALUE,
+             rb_inspect(axis));
+  }
+  return rb_funcall(axis, normalize, 0);
+}
+
 void Init_vec3(VALUE module) {
   cVec3 = rb_define_class_under(module, "Vec3", rb_cObject);
 

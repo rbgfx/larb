@@ -113,7 +113,7 @@ static VALUE quat_class_from_axis_angle(VALUE klass, VALUE axis,
                                         VALUE radians) {
   double half = NUM2DBL(radians) * 0.5;
   double s = sin(half);
-  VALUE normalized = rb_funcall(axis, rb_intern("normalize"), 0);
+  VALUE normalized = vec3_axis(axis);
   double x = NUM2DBL(rb_funcall(normalized, rb_intern("x"), 0));
   double y = NUM2DBL(rb_funcall(normalized, rb_intern("y"), 0));
   double z = NUM2DBL(rb_funcall(normalized, rb_intern("z"), 0));

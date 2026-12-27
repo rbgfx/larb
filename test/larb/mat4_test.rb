@@ -93,6 +93,24 @@ class Mat4Test < Test::Unit::TestCase
     assert_in_delta(-5.0, m[14], 1e-10)
   end
 
+  def test_perspective_explains_degrees_and_distances
+    [60, 0, -1, Math::PI, Float::NAN].each do |fov|
+      assert_match(/in radians.*got #{fov}/, assert_raise(ArgumentError) { Larb::Mat4.perspective(fov, 1, 0.1, 100) }.message)
+    end
+    [[0, 100], [-1, 100], [1, 1], [1, Float::INFINITY]].each do |near, far|
+      error = assert_raise(ArgumentError) { Larb::Mat4.perspective(1, 1, near, far) }
+      assert_equal "near and far must be two different distances above 0, got #{near} and #{far}", error.message
+    end
+    assert_raise(ArgumentError) { Larb::Mat4.perspective(1, 0, 0.1, 100) }
+    assert_equal(-1.0, Larb::Mat4.perspective(1, 1, 100, 0.1)[11])
+  end
+
+  def test_rotation_explains_an_axis_that_is_no_vector
+    [-> { Larb::Mat4.rotation([0, 1, 0], 1) }, -> { Larb::Quat.from_axis_angle([0, 1, 0], 1) }].each do |rotation|
+      assert_equal "axis must be a Larb::Vec3, got [0, 1, 0]", assert_raise(TypeError, &rotation).message
+    end
+  end
+
   def test_perspective
     m = Larb::Mat4.perspective(Math::PI / 4, 16.0 / 9.0, 0.1, 100.0)
     assert_instance_of Larb::Mat4, m

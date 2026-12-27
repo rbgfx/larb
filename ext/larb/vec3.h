@@ -14,6 +14,7 @@ VALUE vec3_alloc(VALUE klass);
 VALUE vec3_build(VALUE klass, double x, double y, double z);
 /* Accepts any object with matching component readers. */
 Vec3Data vec3_read(VALUE value);
+VALUE vec3_axis(VALUE axis);
 VALUE vec3_initialize(int argc, VALUE *argv, VALUE self);
 
 VALUE vec3_add(VALUE self, VALUE other);

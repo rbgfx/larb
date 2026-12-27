@@ -158,7 +158,7 @@ static VALUE mat4_class_rotation_z(VALUE klass, VALUE radians) {
 }
 
 static VALUE mat4_class_rotation(VALUE klass, VALUE axis, VALUE radians) {
-  VALUE normalized = rb_funcall(axis, rb_intern("normalize"), 0);
+  VALUE normalized = vec3_axis(axis);
   double x = NUM2DBL(rb_funcall(normalized, rb_intern("x"), 0));
   double y = NUM2DBL(rb_funcall(normalized, rb_intern("y"), 0));
   double z = NUM2DBL(rb_funcall(normalized, rb_intern("z"), 0));
@@ -207,11 +207,28 @@ static VALUE mat4_class_look_at(VALUE klass, VALUE eye, VALUE target,
 
 static VALUE mat4_class_perspective(VALUE klass, VALUE fov_y, VALUE aspect,
                                     VALUE near, VALUE far) {
-  double f = 1.0 / tan(NUM2DBL(fov_y) / 2.0);
-  double nf = 1.0 / (NUM2DBL(near) - NUM2DBL(far));
+  double fov = NUM2DBL(fov_y);
   double a = NUM2DBL(aspect);
   double n = NUM2DBL(near);
   double fr = NUM2DBL(far);
+  /* Degrees would turn the picture upside down in silence. */
+  if (!(fov > 0.0 && fov < M_PI)) {
+    rb_raise(rb_eArgError,
+             "field of view must be in radians, between 0 and PI, got %"PRIsVALUE,
+             rb_inspect(fov_y));
+  }
+  if (!isfinite(a) || a == 0.0) {
+    rb_raise(rb_eArgError, "aspect must be finite and nonzero, got %"PRIsVALUE,
+             rb_inspect(aspect));
+  }
+  /* A reversed depth buffer has near and far the other way around. */
+  if (!(n > 0.0 && fr > 0.0 && isfinite(n) && isfinite(fr)) || n == fr) {
+    rb_raise(rb_eArgError,
+             "near and far must be two different distances above 0, got %"
+             PRIsVALUE" and %"PRIsVALUE, rb_inspect(near), rb_inspect(far));
+  }
+  double f = 1.0 / tan(fov / 2.0);
+  double nf = 1.0 / (n - fr);
 
   return mat4_build16(klass, f / a, 0.0, 0.0, 0.0, 0.0, f, 0.0, 0.0, 0.0, 0.0,
                       (fr + n) * nf, -1.0, 0.0, 0.0, 2.0 * fr * n * nf, 0.0);
