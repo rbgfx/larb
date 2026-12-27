@@ -92,4 +92,11 @@ class RayTest < Test::Unit::TestCase
       assert_in_delta y, pixel.y, 1e-6
     end
   end
+
+  def test_explains_arguments_that_are_no_vectors
+    ray = Larb::Ray.new(V.zero, V.up)
+    [-> { Larb::Ray.new([0, 0, 0], V.up) }, -> { ray.distance_to_sphere([0, 0, 0], 1) }, -> { ray.distance_to_box([0, 0, 0], V.up) }].each do |wrong|
+      assert_equal "expected a Larb::Vec3, got [0, 0, 0]", assert_raise(TypeError, &wrong).message
+    end
+  end
 end

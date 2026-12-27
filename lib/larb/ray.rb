@@ -43,6 +43,7 @@ module Larb
 
     # The box has its sides along the axes.
     def distance_to_box(min, max)
+      min, max = vec(min), vec(max)
       enter, leave = -Float::INFINITY, Float::INFINITY
       [[@origin.x, @direction.x, min.x, max.x], [@origin.y, @direction.y, min.y, max.y],
        [@origin.z, @direction.z, min.z, max.z]].each do |origin, direction, low, high|
@@ -86,6 +87,11 @@ module Larb
     private
 
     # Accepts any object with x, y, and z, such as the vectors of Riggle.
-    def vec(value) = value.is_a?(Vec3) ? value : Vec3.new(value.x, value.y, value.z)
+    def vec(value)
+      return value if value.is_a?(Vec3)
+      raise TypeError, "expected a Larb::Vec3, got #{value.inspect}" unless value.respond_to?(:z)
+
+      Vec3.new(value.x, value.y, value.z)
+    end
   end
 end
