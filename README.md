@@ -278,7 +278,7 @@ otherwise. Use `xyz` to read a direction vector's three spatial components.
 lighting and blending, and `to_srgb` encodes linear components for display. Both
 keep alpha unchanged.
 
-`Color.from_hex` accepts 6 or 8 hexadecimal digits, optionally prefixed with one
+`Color.from_hex` accepts 3, 4, 6, or 8 hexadecimal digits, optionally prefixed with one
 `#`; malformed strings raise `ArgumentError`. `to_bytes` and `to_hex` clamp
 components to `[0, 1]` before rounding: infinities saturate to the corresponding
 endpoint and NaN raises `ArgumentError`.

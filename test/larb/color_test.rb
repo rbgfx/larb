@@ -16,11 +16,13 @@ class ColorTest < Test::Unit::TestCase
   end
 
   def test_from_hex_validates_the_entire_string
-    ["#gg0000", "#ff0000zz", "#ff0000ffjunk", "f#f0000", "", "#fff",
-     "#ffff", " ff0000", "#ff0000\n", "ff0000\0", "＃ff0000"].each do |hex|
+    ["#gg0000", "#ff0000zz", "#ff0000ffjunk", "f#f0000", "", "#ff",
+     "#fffff", "#ggg", " ff0000", "#ff0000\n", "ff0000\0", "＃ff0000"].each do |hex|
       assert_raise(ArgumentError, hex.inspect) { Larb::Color.from_hex(hex) }
     end
     assert_raise(TypeError) { Larb::Color.from_hex(nil) }
+    error = assert_raise(ArgumentError) { Larb::Color.from_hex("red") }
+    assert_equal 'expected a color with hexadecimal digits such as #ff8800, got "red"', error.message
     assert_equal [255, 128, 0, 170], Larb::Color.from_hex("#FF8000aA").to_bytes
   end
 
@@ -88,6 +90,11 @@ class ColorTest < Test::Unit::TestCase
     assert_in_delta 0.5, c.g, 0.01
     assert_equal 0.0, c.b
     assert_equal 1.0, c.a
+  end
+
+  def test_from_hex_with_short_colors
+    assert_equal [255, 136, 0, 255], Larb::Color.from_hex("#f80").to_bytes
+    assert_equal [255, 136, 0, 17], Larb::Color.from_hex("F801").to_bytes
   end
 
   def test_from_hex_without_hash

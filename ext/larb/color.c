@@ -176,8 +176,8 @@ static VALUE color_class_from_hex(VALUE klass, VALUE hex_value) {
     hex++;
     len--;
   }
-  if (len != 6 && len != 8) {
-    rb_raise(rb_eArgError, "Expected 6 or 8 hexadecimal digits with an optional leading #");
+  if (len != 3 && len != 4 && len != 6 && len != 8) {
+    rb_raise(rb_eArgError, "expected a color with 3, 4, 6, or 8 hexadecimal digits such as #ff8800, got %+" PRIsVALUE, hex_value);
   }
   unsigned int rgba = 0;
   for (long i = 0; i < len; i++) {
@@ -185,10 +185,12 @@ static VALUE color_class_from_hex(VALUE klass, VALUE hex_value) {
     if (hex[i] >= '0' && hex[i] <= '9') digit = hex[i] - '0';
     else if (hex[i] >= 'a' && hex[i] <= 'f') digit = hex[i] - 'a' + 10;
     else if (hex[i] >= 'A' && hex[i] <= 'F') digit = hex[i] - 'A' + 10;
-    else rb_raise(rb_eArgError, "Invalid hexadecimal digit");
+    else rb_raise(rb_eArgError, "expected a color with hexadecimal digits such as #ff8800, got %+" PRIsVALUE, hex_value);
     rgba = (rgba << 4) | digit;
+    /* Each digit of a short color such as #f80 stands for two. */
+    if (len <= 4) rgba = (rgba << 4) | digit;
   }
-  if (len == 6) rgba = (rgba << 8) | 255;
+  if (len == 3 || len == 6) rgba = (rgba << 8) | 255;
   return color_build(klass, ((rgba >> 24) & 255) / 255.0,
                      ((rgba >> 16) & 255) / 255.0, ((rgba >> 8) & 255) / 255.0,
                      (rgba & 255) / 255.0);
