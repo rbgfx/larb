@@ -179,6 +179,7 @@ module Larb
     def self.identity: () -> Quat
     def self.from_axis_angle: (Vec3 axis, Numeric radians) -> Quat
     def self.from_euler: (Numeric x, Numeric y, Numeric z) -> Quat
+    # Turns the positive Z axis to a direction. Cameras look along the negative one.
     def self.look_rotation: (Vec3 forward, ?Vec3 up) -> Quat
     # The shortest rotation that turns one direction into the other.
     def self.between: (Vec3 from, Vec3 to) -> Quat

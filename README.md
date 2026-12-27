@@ -249,6 +249,17 @@ deterministic perpendicular direction to select an arc. `clamp_length` requires
 a finite, nonnegative limit. Degenerate `Mat4.look_at` and `Quat.look_rotation`
 inputs also raise `ArgumentError`.
 
+`Quat.look_rotation(direction)` turns the positive Z axis, `Vec3.back`, to the
+direction. Cameras and glTF lights look along the negative one, `Vec3.forward`.
+For them, pass the opposite direction:
+
+```ruby
+eye = Larb::Vec3[4, 2, 6]
+target = Larb::Vec3[0, 1, 0]
+rotation = Larb::Quat.look_rotation(eye - target)
+rotation * Larb::Vec3.forward # => the direction from the eye to the target
+```
+
 `Quat#lerp`, `Quat#slerp`, and `Quat2#lerp` choose the shorter rotation path,
 including between `q` and `-q`. Dual quaternion normalization enforces both unit
 real length and real/dual orthogonality. Quaternion rotation factories and

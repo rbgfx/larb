@@ -313,4 +313,16 @@ class QuatTest < Test::Unit::TestCase
       assert_in_delta wanted, value, 1e-10
     end
   end
+
+  def test_look_rotation_turns_the_positive_z_axis
+    eye = Larb::Vec3[4, 2, 6]
+    target = Larb::Vec3[0, 1, 0]
+    direction = (target - eye).normalize
+    assert (Larb::Quat.look_rotation(direction) * Larb::Vec3.back).near?(direction)
+
+    camera = Larb::Quat.look_rotation(eye - target)
+    assert (camera * Larb::Vec3.forward).near?(direction)
+    view = Larb::Mat4.look_at(eye, target, Larb::Vec3.up)
+    assert (camera.inverse * Larb::Vec3[1, 2, 3]).near?(view.transform_direction(Larb::Vec3[1, 2, 3]))
+  end
 end

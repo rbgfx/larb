@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Read short colors such as `#f80` and `#f808` with `Color.from_hex`, and show the wrong value in its errors.
+- Describe which axis `Quat.look_rotation` turns to the direction.
 - Add RBS signatures, also for `2 * vector`.
 
 ## 1.6.0 - 2026-12-26
