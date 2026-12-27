@@ -304,16 +304,6 @@ class QuatTest < Test::Unit::TestCase
     assert_raise(ArgumentError) { Larb::Quat.between(up, Larb::Vec3.zero) }
   end
 
-  private
-
-  def assert_components(expected, actual)
-    assert_equal expected.size, actual.to_a.size
-    expected.zip(actual.to_a).each do |wanted, value|
-      assert value.finite?, "expected finite component, got #{value.inspect}"
-      assert_in_delta wanted, value, 1e-10
-    end
-  end
-
   def test_look_rotation_turns_the_positive_z_axis
     eye = Larb::Vec3[4, 2, 6]
     target = Larb::Vec3[0, 1, 0]
@@ -324,5 +314,15 @@ class QuatTest < Test::Unit::TestCase
     assert (camera * Larb::Vec3.forward).near?(direction)
     view = Larb::Mat4.look_at(eye, target, Larb::Vec3.up)
     assert (camera.inverse * Larb::Vec3[1, 2, 3]).near?(view.transform_direction(Larb::Vec3[1, 2, 3]))
+  end
+
+  private
+
+  def assert_components(expected, actual)
+    assert_equal expected.size, actual.to_a.size
+    expected.zip(actual.to_a).each do |wanted, value|
+      assert value.finite?, "expected finite component, got #{value.inspect}"
+      assert_in_delta wanted, value, 1e-10
+    end
   end
 end
