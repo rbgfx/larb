@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added: the classes work inside of a `Ractor`. Every method raised a `Ractor::UnsafeError` there.
+
 ## 1.7.0 - 2026-12-28
 
 - Explain a field of view in degrees, and distances that are 0 or equal, in `Mat4.perspective`. The matrix turned the picture upside down, or had no depth.

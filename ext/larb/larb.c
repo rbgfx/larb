@@ -116,6 +116,7 @@ static void define_shared_methods(void) {
 }
 
 void Init_larb(void) {
+  rb_ext_ractor_safe(true);
   mLarb = rb_define_module("Larb");
   Init_vec2(mLarb);
   Init_vec3(mLarb);

@@ -5,7 +5,8 @@ module Larb
   { Vec2 => %i[x y], Vec3 => %i[x y z], Vec4 => %i[x y z w], Color => %i[r g b a], Quat => %i[x y z w] }.each do |type, names|
     type.class_eval do
       alias_method :deconstruct, :to_a
-      define_method(:deconstruct_keys) { |_names| names.zip(to_a).to_h }
+      # A Ractor cannot call methods that define_method made.
+      class_eval("def deconstruct_keys(_names) = #{names}.zip(to_a).to_h", __FILE__, __LINE__)
     end
   end
 end
