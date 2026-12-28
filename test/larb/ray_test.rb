@@ -22,13 +22,19 @@ class RayTest < Test::Unit::TestCase
     assert_equal 5, ray.distance_to_plane(V[3, 3, 0], V[0, 0, 7])
     assert_in_delta Math.sqrt(50), ray(V[0, 5, 0], V[1, -1, 0]).distance_to_plane(V.zero, V.up), 1e-12
     assert_nil ray.distance_to_plane(V[0, 0, 6], V[0, 0, 1])
-    assert_nil ray.distance_to_plane(V.zero, V.up)
+    assert_equal 0.5, ray.distance_to_plane(V[0, 0, 4.5], V[0, 0, 1])
+    assert_equal 0, ray.distance_to_plane(V[1, 1, 5], V[0, 0, 1])
+    [-1, 0, 1].each { |height| assert_nil ray.distance_to_plane(V[0, height, 0], V.up) }
   end
 
   def test_sphere
     assert_equal 4, ray.distance_to_sphere(V.zero, 1)
     assert_equal 5, ray.distance_to_sphere(V[1, 0, 0], 1)
     assert_equal 1, ray.distance_to_sphere(V[0, 0, 5], 1)
+    # The ray passes 3 from the center, so it meets the sphere 4 before and 4 behind that.
+    assert_in_delta 6, ray.distance_to_sphere(V[3, 0, -5], 5), 1e-12
+    assert_equal 0.5, ray.distance_to_sphere(V[0, 0, 3.5], 1)
+    assert_equal 0, ray.distance_to_sphere(V[0, 0, 4], 1)
     assert_nil ray.distance_to_sphere(V[1.01, 0, 0], 1)
     assert_nil ray.distance_to_sphere(V[0, 0, 9], 1)
   end
@@ -38,6 +44,10 @@ class RayTest < Test::Unit::TestCase
     assert_equal 4, ray.distance_to_box(V[0, 0, -1], V[1, 1, 1])
     assert_equal 1, ray.distance_to_box(V[-1, -1, 4], V[1, 1, 6])
     assert_in_delta Math.sqrt(3), ray(V[2, 2, 2], V[-1, -1, -1]).distance_to_box(V[-1, -1, -1], V[1, 1, 1]), 1e-12
+    # From above and beside the box, along (0.6, -0.8, 0) to its left side at (-1, 0, 0).
+    assert_in_delta 5, ray(V[-4, 4, 0], V[3, -4, 0]).distance_to_box(V[-1, -1, -1], V[1, 1, 1]), 1e-12
+    assert_equal 4, ray.distance_to_box(V[-1, -1, -1], V[0, 0, 1])
+    assert_in_delta Math.sqrt(2), ray(V[0, 2, 0], V[1, -1, 0]).distance_to_box(V[-1, -1, -1], V[1, 1, 1]), 1e-12
     assert_nil ray.distance_to_box(V[1, 1, -1], V[2, 2, 1])
     assert_nil ray.distance_to_box(V[-1, -1, 6], V[1, 1, 7])
     assert_nil ray(V[0, 3, 0], V[1, -1, 0]).distance_to_box(V[-1, -1, -1], V[1, 1, 1])
@@ -48,6 +58,10 @@ class RayTest < Test::Unit::TestCase
 
     assert_equal 5, ray.distance_to_triangle(*corners)
     assert_equal 5, ray.distance_to_triangle(*corners.reverse)
+    assert_equal 5, ray(V[0.5, 0, 5]).distance_to_triangle(*corners)
+    assert_equal [0.5, 0], [0.5, 0].map { |height| ray(V[0, 0, height]).distance_to_triangle(*corners) }
+    assert_nil ray(V[0, 0, -0.5]).distance_to_triangle(*corners)
+    assert_nil ray(V[-1, 0, 5]).distance_to_triangle(*corners)
     assert_nil ray(V[1, 1, 5]).distance_to_triangle(*corners)
     assert_nil ray(V[0, -1.5, 5]).distance_to_triangle(*corners)
     assert_nil ray(V[0, 0, -5]).distance_to_triangle(*corners)

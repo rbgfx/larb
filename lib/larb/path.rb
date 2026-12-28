@@ -12,7 +12,7 @@ module Larb
     # A closed path leads back to its first point.
     def initialize(points, closed: false)
       points = points.map(&:dup).chunk_while { |left, right| left == right }.map(&:first)
-      points.pop if closed && points.length > 1 && points.first == points.last
+      points.pop if closed && points.first == points.last
       raise ArgumentError, "a path needs two different points" if points.length < 2
 
       @closed = closed

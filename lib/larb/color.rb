@@ -6,7 +6,7 @@ module Larb
     def self.from_hsv(hue, saturation, value, alpha = 1.0)
       red, green, blue = [5, 3, 1].map do |offset|
         position = (offset + hue * 6.0) % 6
-        value - value * saturation * [position, 4 - position, 1].min.clamp(0, 1)
+        value - value * saturation * [position, 4 - position].min.clamp(0, 1)
       end
       new(red, green, blue, alpha)
     end

@@ -71,7 +71,7 @@ module Larb
 
       path = @origin - a
       u = path.dot(across) / determinant
-      return if u.negative? || u > 1
+      return if u.negative?
 
       along = path.cross(first)
       v = @direction.dot(along) / determinant

@@ -24,6 +24,7 @@ class PathTest < Test::Unit::TestCase
     assert_in_delta 5, path.length, 1e-9
     assert path.at(2.5).near?(Larb::Vec2[2.5, 3])
     assert path.direction_at(5).near?(Larb::Vec2[0.6, 0.8])
+    assert path.direction_at(-3).near?(Larb::Vec2[0.6, 0.8])
     assert path.at(-3).near?(Larb::Vec2[1, 1])
     assert path.at(99).near?(Larb::Vec2[4, 5])
   end
