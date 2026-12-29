@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.8.0 - 2026-12-29
 
 - Added: the classes work inside of a `Ractor`. Every method raised a `Ractor::UnsafeError` there.
 
